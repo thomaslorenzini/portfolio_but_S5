@@ -3,7 +3,6 @@ import { SHAPES, dustCloud, getShape, type Cloud, type ShapeConfig, type ShapeId
 import { buildAtlas, makeMaterials } from './shaders';
 
 const MONO = '"Geist Mono Variable", ui-monospace, monospace';
-const SANS = '"Geist Variable", system-ui, sans-serif';
 
 type Override = { from: Cloud; fromCfg: ShapeConfig; to: ShapeId; start: number; dur: number };
 
@@ -41,7 +40,7 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
   // fine characters need many particles: every visible cell of the surface must get at least one
   const N = small ? 24000 : 56000;
 
-  await Promise.all([document.fonts.load(`500 64px ${MONO}`), document.fonts.load(`700 64px ${SANS}`)]).catch(() => {});
+  await document.fonts.load(`500 64px ${MONO}`).catch(() => {});
   await yieldTask();
 
   const chapters = [...document.querySelectorAll<HTMLElement>('[data-chapter]')];
@@ -95,7 +94,7 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
   scene.add(depthPts, colorPts);
   await yieldTask();
 
-  const shape = (id: ShapeId) => getShape(id, N, SANS);
+  const shape = (id: ShapeId) => getShape(id, N);
   let pairKey = '';
   const setPair = (a: Cloud, b: Cloud) => {
     const key = `${a.id}|${b.id}`;

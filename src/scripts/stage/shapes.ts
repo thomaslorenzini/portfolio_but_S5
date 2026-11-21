@@ -7,14 +7,14 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
  * All clouds have the same N, so point i of one shape can fly to point i of another: that is the whole morph.
  * Points are sorted bottom to top, so the morph flows instead of crossing the whole object.
  */
-export type ShapeId = 'donut' | 'typescript' | 'mug' | 'browser' | 'cap' | 'envelope';
+export type ShapeId = 'donut' | 'code' | 'mug' | 'browser' | 'cap' | 'envelope';
 export type Cloud = { id: string; pos: Float32Array; nor: Float32Array };
 /** `relief`: how much depth brightens a character; high for flat, embossed shapes so their details read. */
 export type ShapeConfig = { label: string; tilt: number; spin: 'full' | 'sway'; yaw: number; relief: number };
 
 export const SHAPES: Record<ShapeId, ShapeConfig> = {
   donut: { label: 'Donut', tilt: 0.62, spin: 'full', yaw: 0, relief: 0 },
-  typescript: { label: 'TypeScript', tilt: 0.1, spin: 'sway', yaw: -0.2, relief: 2.6 },
+  code: { label: '</>', tilt: 0.16, spin: 'sway', yaw: -0.3, relief: 0.5 },
   mug: { label: 'Tasse', tilt: 0.36, spin: 'sway', yaw: 0.85, relief: 0 },
   browser: { label: 'Navigateur', tilt: 0.12, spin: 'sway', yaw: 0.25, relief: 4 },
   cap: { label: 'Toque', tilt: 0.72, spin: 'full', yaw: 0, relief: 0 },
@@ -22,7 +22,7 @@ export const SHAPES: Record<ShapeId, ShapeConfig> = {
 };
 
 /** Shapes offered by the hero picker. Add an id here (and a builder below) to offer a new one. */
-export const HERO_CHOICES: ShapeId[] = ['donut', 'typescript'];
+export const HERO_CHOICES: ShapeId[] = ['donut', 'code'];
 
 const prep = (g: THREE.BufferGeometry) => {
   const out = g.index ? g.toNonIndexed() : g;
@@ -61,8 +61,30 @@ const box = (w: number, h: number, d: number, x: number, y: number, z: number) =
 const tube = (pts: [number, number, number][], r: number) =>
   new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), 48, r, 8, false);
 
-const BUILDERS: Record<Exclude<ShapeId, 'typescript'>, () => THREE.BufferGeometry> = {
+/** A thick bar from (x0, y0) to (x1, y1), extruded in depth: the strokes of the `</>` logo. */
+const stroke = (x0: number, y0: number, x1: number, y1: number, w: number, d: number) => {
+  const len = Math.hypot(x1 - x0, y1 - y0) + w; // overshoot by half a width at each end so joints close
+  const g = new THREE.BoxGeometry(len, w, d);
+  g.rotateZ(Math.atan2(y1 - y0, x1 - x0));
+  g.translate((x0 + x1) / 2, (y0 + y1) / 2, 0);
+  return g;
+};
+
+const BUILDERS: Record<ShapeId, () => THREE.BufferGeometry> = {
   donut: () => new THREE.TorusGeometry(1, 0.46, 48, 120),
+
+  // the developers' logo: </>, two chevrons and a slash
+  code: () => {
+    const w = 0.3;
+    const d = 0.5;
+    return merge([
+      stroke(-1.75, 0, -0.95, 0.8, w, d),
+      stroke(-1.75, 0, -0.95, -0.8, w, d),
+      stroke(0.95, 0.8, 1.75, 0, w, d),
+      stroke(0.95, -0.8, 1.75, 0, w, d),
+      stroke(-0.38, -1.15, 0.38, 1.15, w, d),
+    ]);
+  },
 
   mug: () => {
     const profile = [
@@ -192,73 +214,6 @@ function sampleGeometry(id: string, g: THREE.BufferGeometry, n: number): Cloud {
   return finish(id, pos, nor);
 }
 
-/**
- * The TypeScript logo, extruded from a raster: a rounded square with "TS" embossed in its bottom-right corner.
- * Front faces, back face and the walls between height levels are sampled separately.
- */
-function sampleTypeScript(n: number, font: string): Cloud {
-  const S = 260;
-  const cv = document.createElement('canvas');
-  cv.width = cv.height = S;
-  const g = cv.getContext('2d', { willReadFrequently: true })!;
-  g.fillStyle = 'rgb(128,0,0)';
-  g.beginPath();
-  g.roundRect(S * 0.04, S * 0.04, S * 0.92, S * 0.92, S * 0.09);
-  g.fill();
-  g.fillStyle = 'rgb(255,0,0)';
-  g.font = `700 ${S * 0.42}px ${font}`;
-  g.textAlign = 'right';
-  g.textBaseline = 'alphabetic';
-  g.fillText('TS', S * 0.9, S * 0.86);
-  const data = g.getImageData(0, 0, S, S).data;
-  const BASE = 0.32;
-  const TOP = 0.62;
-  const height = (x: number, y: number) => {
-    if (x < 0 || y < 0 || x >= S || y >= S) return -1;
-    const v = data[(y * S + x) * 4];
-    return v > 192 ? TOP : v > 64 ? BASE : -1;
-  };
-  const front: [number, number][] = [];
-  const walls: [number, number, number, number, number][] = []; // x, y, z0, z1, direction
-  for (let y = 0; y < S; y++)
-    for (let x = 0; x < S; x++) {
-      const h = height(x, y);
-      if (h < 0) continue;
-      front.push([x, y]);
-      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy], dir) => {
-        const hn = height(x + dx, y + dy);
-        if (hn < h) walls.push([x, y, Math.max(hn, 0), h, dir]);
-      });
-    }
-  const pos = new Float32Array(n * 3);
-  const nor = new Float32Array(n * 3);
-  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-  for (let i = 0; i < n; i++) {
-    const r = Math.random();
-    let x: number, y: number, z: number, nx = 0, ny = 0, nz = 0;
-    if (r < 0.6) {
-      [x, y] = front[(Math.random() * front.length) | 0];
-      z = height(x, y);
-      nz = 1;
-    } else if (r < 0.72) {
-      [x, y] = front[(Math.random() * front.length) | 0];
-      z = 0;
-      nz = -1;
-    } else {
-      const w = walls[(Math.random() * walls.length) | 0];
-      [x, y] = w;
-      z = w[2] + Math.random() * (w[3] - w[2]);
-      [nx, ny] = dirs[w[4]];
-      ny = -ny;
-    }
-    const jx = Math.random() - 0.5;
-    const jy = Math.random() - 0.5;
-    pos.set([((x + jx) / S - 0.5) * 2.6, -((y + jy) / S - 0.5) * 2.6, z - 0.31], i * 3);
-    nor.set([nx, ny, nz], i * 3);
-  }
-  return finish('typescript', pos, nor);
-}
-
 /** A loose sphere of points: the dust the hero shape assembles from on load. */
 export function dustCloud(n: number): Cloud {
   const pos = new Float32Array(n * 3);
@@ -281,11 +236,11 @@ export function dustCloud(n: number): Cloud {
 
 const cache = new Map<string, Cloud>();
 
-export function getShape(id: ShapeId, n: number, font: string): Cloud {
+export function getShape(id: ShapeId, n: number): Cloud {
   const key = `${id}:${n}`;
   let c = cache.get(key);
   if (!c) {
-    c = id === 'typescript' ? sampleTypeScript(n, font) : sampleGeometry(id, BUILDERS[id](), n);
+    c = sampleGeometry(id, BUILDERS[id](), n);
     cache.set(key, c);
   }
   return c;
