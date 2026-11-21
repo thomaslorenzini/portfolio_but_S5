@@ -197,6 +197,59 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
   const euler = new THREE.Euler(0, 0, 0, 'XYZ');
   const yawOf = (cfg: ShapeConfig, t: number) => (cfg.spin === 'full' ? wrap(spin) : cfg.yaw + (reduce ? 0 : Math.sin(t * 0.5) * 0.3));
 
+  /** What the last frame drew, so a new morph can start exactly from it. */
+  const shown = { a: null as Cloud | null, b: null as Cloud | null, cfgA: SHAPES.donut, cfgB: SHAPES.donut, t: 0 };
+  let snapCount = 0;
+  /**
+   * The cloud and orientation currently on screen. Mid-morph, every particle's position is recomputed on the CPU with
+   * the vertex shader's own formula, so an interrupted morph resumes from where the characters are — never a jump.
+   */
+  const onScreen = (): { cloud: Cloud; cfg: ShapeConfig } => {
+    const { a, b, cfgA, cfgB, t } = shown;
+    if (!a || !b || t <= 0.001) return { cloud: a ?? shape(shapes[chapterAt()]), cfg: cfgA };
+    if (t >= 0.999) return { cloud: b, cfg: cfgB };
+    const pos = new Float32Array(N * 3);
+    const nor = new Float32Array(N * 3);
+    const rnd = aRand.array as Float32Array;
+    const idx = aIdx.array as Float32Array;
+    const burst = uniforms.uBurst.value;
+    for (let i = 0; i < N; i++) {
+      const delay = rnd[i * 4] * 0.25 + idx[i] * 0.2;
+      let e = clamp((t - delay) / 0.55);
+      e = e * e * (3 - 2 * e);
+      const fly = Math.sin(e * Math.PI) * burst * (0.18 + rnd[i * 4 + 1] * 0.42);
+      let dx = rnd[i * 4 + 1] * 2 - 1 + 0.001, dy = rnd[i * 4 + 2] * 2 - 1 + 0.001, dz = rnd[i * 4 + 3] * 2 - 1 + 0.001;
+      const dl = Math.hypot(dx, dy, dz);
+      dx /= dl; dy /= dl; dz /= dl;
+      let nx = 0, ny = 0, nz = 0;
+      for (let k = 0; k < 3; k++) {
+        const j = i * 3 + k;
+        pos[j] = a.pos[j] + (b.pos[j] - a.pos[j]) * e;
+        const n = a.nor[j] + (b.nor[j] - a.nor[j]) * e;
+        if (k === 0) nx = n; else if (k === 1) ny = n; else nz = n;
+      }
+      pos[i * 3] += dx * fly;
+      pos[i * 3 + 1] += dy * fly;
+      pos[i * 3 + 2] += dz * fly;
+      const nl = Math.hypot(nx, ny, nz) || 1;
+      nor[i * 3] = nx / nl;
+      nor[i * 3 + 1] = ny / nl;
+      nor[i * 3 + 2] = nz / nl;
+    }
+    const k = smooth(t);
+    const time = performance.now() / 1000;
+    const bothSpin = cfgA.spin === 'full' && cfgB.spin === 'full';
+    const yawNow = lerpAngle(yawOf(cfgA, time), yawOf(cfgB, time), k);
+    const cfg: ShapeConfig = {
+      label: '',
+      tilt: lerp(cfgA.tilt, cfgB.tilt, k),
+      relief: lerp(cfgA.relief, cfgB.relief, k),
+      spin: bothSpin ? 'full' : 'sway',
+      yaw: bothSpin ? 0 : yawNow - (reduce ? 0 : Math.sin(time * 0.5) * 0.3),
+    };
+    return { cloud: { id: `snapshot-${++snapCount}`, pos, nor }, cfg };
+  };
+
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
     const dt = Math.min((now - last) / 1000, 0.05);
@@ -248,6 +301,7 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
       }
     }
     setPair(a, b);
+    Object.assign(shown, { a, b, cfgA, cfgB, t });
     const k = smooth(t);
 
     // tilt: the side under the cursor is pressed away, like a card under a finger
@@ -299,21 +353,19 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
     setHeroShape(id) {
       if (id === shapes[0] && !override) return;
       if (P < 0.35 && !reduce) {
-        const from = override ? shape(override.to) : shape(shapes[0]);
-        const fromCfg = override ? SHAPES[override.to] : SHAPES[shapes[0]];
-        override = { from, fromCfg, to: id, start: performance.now(), dur: 1400 };
+        const { cloud, cfg } = onScreen();
+        override = { from: cloud, fromCfg: cfg, to: id, start: performance.now(), dur: 1400 };
       }
       shapes[0] = id;
     },
     setHover(id) {
       if (override || !settled()) return;
       const c = chapterAt();
-      // start from what is on screen: the hover's target, or its origin if that morph had barely begun
-      const early = hover !== null && performance.now() - hover.start < HOVER_MS / 2;
-      const from = hover ? (early ? hover.from : hover.to) : shape(shapes[c]);
-      const fromCfg = hover ? (early ? hover.fromCfg : hover.toCfg) : SHAPES[shapes[c]];
+      if (id && hover?.active && hover.to === shape(id)) return;
+      if (!id && !hover) return;
+      // the new morph starts from the characters as they are right now, even halfway through another morph
+      const { cloud: from, cfg: fromCfg } = onScreen();
       if (id) {
-        if (hover?.active && hover.to === shape(id)) return;
         hover = { from, fromCfg, to: shape(id), toCfg: SHAPES[id], start: performance.now(), active: true };
       } else if (hover) {
         hover = { from, fromCfg, to: shape(shapes[c]), toCfg: SHAPES[shapes[c]], start: performance.now(), active: false };
