@@ -305,14 +305,20 @@ const CHAPTERS = 6;
   );
 
   // ---------- hovering a project shows its own object in the viewer ----------
+  // leaving a row waits a moment: moving to the next row then morphs straight from one project to the other
+  let leaveTimer = 0;
   document.querySelectorAll<HTMLElement>('[data-hover-shape]').forEach((row) => {
     const enter = () => {
+      clearTimeout(leaveTimer);
       stage?.setHover(row.dataset.hoverShape as ShapeId);
       if (hudFig) hudFig.textContent = row.dataset.hoverLabel ?? '';
     };
     const leave = () => {
-      stage?.setHover(null);
-      setHud(chapters.findIndex((c) => c.id === 'projets'));
+      clearTimeout(leaveTimer);
+      leaveTimer = window.setTimeout(() => {
+        stage?.setHover(null);
+        setHud(chapters.findIndex((c) => c.id === 'projets'));
+      }, 180);
     };
     row.addEventListener('pointerenter', enter);
     row.addEventListener('focus', enter);

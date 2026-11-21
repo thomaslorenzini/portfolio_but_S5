@@ -308,8 +308,10 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
     setHover(id) {
       if (override || !settled()) return;
       const c = chapterAt();
-      const from = hover ? hover.to : shape(shapes[c]);
-      const fromCfg = hover ? hover.toCfg : SHAPES[shapes[c]];
+      // start from what is on screen: the hover's target, or its origin if that morph had barely begun
+      const early = hover !== null && performance.now() - hover.start < HOVER_MS / 2;
+      const from = hover ? (early ? hover.from : hover.to) : shape(shapes[c]);
+      const fromCfg = hover ? (early ? hover.fromCfg : hover.toCfg) : SHAPES[shapes[c]];
       if (id) {
         if (hover?.active && hover.to === shape(id)) return;
         hover = { from, fromCfg, to: shape(id), toCfg: SHAPES[id], start: performance.now(), active: true };
