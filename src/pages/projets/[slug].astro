@@ -2,59 +2,65 @@
 import { getCollection, render } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
-import Kicker from '../../components/Kicker.astro';
 
 export async function getStaticPaths() {
   const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
   return projects.map((project, i) => ({
     params: { slug: project.id },
-    props: { project, next: projects[(i + 1) % projects.length] },
+    props: { project, index: i, total: projects.length, next: projects[(i + 1) % projects.length] },
   }));
 }
 
-const { project, next } = Astro.props;
+const { project, index, total, next } = Astro.props;
 const p = project.data;
 const { Content } = await render(project);
+const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
 <Base title={`${p.title} — ${p.context}`} description={`${p.title} : ${p.summary} Technologies : ${p.stack.join(', ')}.`}>
-  <article class="wrap project">
-    <a href="/#projets" class="back mono"><span aria-hidden="true">←</span> Tous les projets</a>
+  <article class="page project">
+    <nav class="crumbs label" aria-label="Fil d’Ariane">
+      <a href="/#projets">← Projets</a>
+      <span aria-hidden="true">{pad(index + 1)} / {pad(total)}</span>
+    </nav>
 
     <header class="head">
-      <Kicker num={p.context} text={p.category} />
+      <p class="label"><span class="n">{p.context}</span> · {p.category}</p>
       <h1 style={`view-transition-name: project-${project.id}`}>{p.title}</h1>
       <p class="summary">{p.summary}</p>
-      <dl class="meta">
-        <div><dt>Cadre</dt><dd>{p.context}</dd></div>
-        <div><dt>Période</dt><dd>{p.period}</dd></div>
-        <div><dt>Équipe</dt><dd>{p.team}</dd></div>
-        <div><dt>Mon rôle</dt><dd>{p.role}</dd></div>
-      </dl>
-      {
-        (p.url || p.repo) && (
-          <div class="links">
-            {p.url && (
-              <a class="btn primary" href={p.url} target="_blank" rel="noopener">
-                Voir le site en ligne <span aria-hidden="true">↗</span>
-                <span class="sr-only">(nouvel onglet)</span>
-              </a>
-            )}
-            {p.repo && (
-              <a class="btn" href={p.repo} target="_blank" rel="noopener">
-                Code source <span aria-hidden="true">↗</span>
-                <span class="sr-only">(nouvel onglet)</span>
-              </a>
-            )}
-          </div>
-        )
-      }
     </header>
+
+    <dl class="meta">
+      <div><dt class="label">Cadre</dt><dd>{p.context}</dd></div>
+      <div><dt class="label">Période</dt><dd>{p.period}</dd></div>
+      <div><dt class="label">Équipe</dt><dd>{p.team}</dd></div>
+      <div><dt class="label">Mon rôle</dt><dd>{p.role}</dd></div>
+    </dl>
+
+    {
+      (p.url || p.repo) && (
+        <div class="links">
+          {p.url && (
+            <a class="btn solid" href={p.url} target="_blank" rel="noopener">
+              Voir le site en ligne <span aria-hidden="true">↗</span>
+              <span class="sr-only">(nouvel onglet)</span>
+            </a>
+          )}
+          {p.repo && (
+            <a class="btn" href={p.repo} target="_blank" rel="noopener">
+              Code source <span aria-hidden="true">↗</span>
+              <span class="sr-only">(nouvel onglet)</span>
+            </a>
+          )}
+        </div>
+      )
+    }
 
     {
       p.cover && (
-        <figure class="cover reveal">
+        <figure class="cover">
           <Image src={p.cover} alt={p.coverAlt ?? ''} widths={[640, 1024, 1600]} sizes="(max-width: 1280px) 100vw, 1180px" loading="eager" />
+          {p.coverAlt && <figcaption class="label">{p.coverAlt}</figcaption>}
         </figure>
       )
     }
@@ -64,15 +70,15 @@ const { Content } = await render(project);
         <Content />
       </div>
 
-      <aside class="side">
-        <section class="box">
-          <h2 class="mono">Technologies</h2>
-          <ul class="chips">
+      <aside class="facts">
+        <section>
+          <h2 class="label">Technologies</h2>
+          <ul class="tags">
             {p.stack.map((s) => <li>{s}</li>)}
           </ul>
         </section>
-        <section class="box">
-          <h2 class="mono">Fonctionnalités</h2>
+        <section>
+          <h2 class="label">Fonctionnalités</h2>
           <ul class="features">
             {p.features.map((f) => <li>{f}</li>)}
           </ul>
@@ -81,16 +87,14 @@ const { Content } = await render(project);
     </div>
 
     <section class="challenges" aria-labelledby="challenges-title">
-      <h2 id="challenges-title">Défis & <span class="serif accent">solutions</span></h2>
+      <h2 id="challenges-title">Défis et solutions</h2>
       <ol>
         {
           p.challenges.map((c, i) => (
-            <li class="reveal">
-              <span class="n mono" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-              <div>
-                <h3>{c.challenge}</h3>
-                <p>{c.solution}</p>
-              </div>
+            <li>
+              <span class="idx mono" aria-hidden="true">{pad(i + 1)}</span>
+              <h3>{c.challenge}</h3>
+              <p>{c.solution}</p>
             </li>
           ))
         }
@@ -98,8 +102,9 @@ const { Content } = await render(project);
     </section>
 
     <a href={`/projets/${next.id}`} class="next">
-      <span class="mono label">Projet suivant</span>
-      <span class="title">{next.data.title} <span class="arrow" aria-hidden="true">→</span></span>
+      <span class="label">Projet suivant</span>
+      <span class="title">{next.data.title}</span>
+      <span class="go mono" aria-hidden="true">→</span>
     </a>
   </article>
 </Base>
@@ -108,61 +113,54 @@ const { Content } = await render(project);
   .project {
     display: flex;
     flex-direction: column;
-    gap: 56px;
-    padding-top: 130px;
-    padding-bottom: 90px;
+    gap: 48px;
   }
-  .back {
-    align-self: flex-start;
+  .crumbs {
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .crumbs a {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    min-height: 44px;
-    font-size: 13px;
-    color: var(--muted);
-    transition: color 0.2s;
+    min-height: 32px;
+    transition: color 0.15s;
   }
-  .back:hover {
-    color: var(--accent);
+  .crumbs a:hover {
+    color: var(--fg);
   }
   .head {
     display: flex;
     flex-direction: column;
-    gap: 22px;
-    margin-top: -32px;
+    gap: 20px;
   }
   h1 {
-    font-size: clamp(56px, 9vw, 120px);
-    letter-spacing: -0.05em;
-    line-height: 0.92;
+    font-size: clamp(56px, 9vw, 136px);
+    letter-spacing: -0.06em;
+    line-height: 0.88;
   }
   .summary {
-    max-width: 760px;
-    font-size: clamp(19px, 1.8vw, 23px);
+    max-width: 40ch;
+    font-size: clamp(19px, 1.8vw, 24px);
+    line-height: 1.4;
     color: var(--fg-2);
   }
   .meta {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     margin: 0;
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
   }
   .meta div {
-    padding: 16px 16px 16px 0;
+    padding: 14px 16px 16px 0;
   }
   .meta div + div {
     padding-left: 16px;
-    border-left: 1px solid var(--line);
+    border-left: 1px solid var(--rule);
   }
-  dt {
-    font-family: var(--mono);
-    font-size: 12px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--dim);
-  }
-  dd {
+  .meta dd {
     margin: 6px 0 0;
     font-size: 15px;
   }
@@ -170,47 +168,45 @@ const { Content } = await render(project);
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
+    margin-top: -16px;
+  }
+  .links .btn {
+    min-width: 230px;
   }
   .cover {
     margin: 0;
-    overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--bg-2);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
   }
   .cover :global(img) {
     width: 100%;
+    border: 1px solid var(--rule);
+  }
+  .cover figcaption {
+    font-size: 11px;
   }
   .body {
     display: grid;
-    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-    gap: clamp(32px, 5vw, 72px);
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: clamp(32px, 6vw, 96px);
     align-items: start;
   }
-  .side {
-    display: grid;
-    gap: 16px;
+  .facts {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
     position: sticky;
-    top: 100px;
+    top: calc(var(--bar) + 32px);
   }
-  .box {
-    display: grid;
+  .facts section {
+    display: flex;
+    flex-direction: column;
     gap: 14px;
-    padding: 22px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--bg-2);
-  }
-  .box h2 {
-    font-size: 12px;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--accent);
+    padding-top: 14px;
+    border-top: 1px solid var(--rule);
   }
   .features {
-    display: grid;
-    gap: 10px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -218,83 +214,77 @@ const { Content } = await render(project);
     color: var(--fg-2);
   }
   .features li {
-    display: grid;
-    grid-template-columns: 16px 1fr;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--rule);
   }
-  .features li::before {
-    content: '→';
-    color: var(--accent);
+  .features li:first-child {
+    padding-top: 0;
   }
   .challenges {
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 20px;
   }
-  .challenges h2 {
-    font-size: clamp(36px, 4.5vw, 56px);
+  .challenges > h2 {
+    font-size: clamp(30px, 3.4vw, 48px);
   }
   .challenges ol {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
     margin: 0;
     padding: 0;
     list-style: none;
+    border-top: 1px solid var(--rule);
   }
   .challenges li {
     display: grid;
-    grid-template-columns: 40px 1fr;
-    gap: 8px;
-    padding: 24px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--bg-2);
+    grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px 32px;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--rule);
   }
-  .n {
+  .idx {
+    padding-top: 3px;
+    font-size: 12px;
     color: var(--accent);
-    font-size: 13px;
-    padding-top: 4px;
   }
   .challenges h3 {
     font-size: 19px;
-    line-height: 1.3;
-    letter-spacing: -0.01em;
-    margin-bottom: 10px;
+    line-height: 1.35;
+    letter-spacing: -0.015em;
   }
   .challenges p {
     color: var(--fg-2);
   }
   .next {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 40px 0 0;
-    border-top: 1px solid var(--line);
-  }
-  .next .label {
-    font-size: 12px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--dim);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 16px;
+    padding-top: 24px;
+    border-top: 1px solid var(--rule);
   }
   .next .title {
-    font-size: clamp(40px, 6vw, 80px);
+    grid-column: 1;
+    font-size: clamp(44px, 7vw, 96px);
     font-weight: 600;
-    letter-spacing: -0.04em;
-    line-height: 1;
-    transition: color 0.3s var(--ease);
+    letter-spacing: -0.05em;
+    line-height: 0.95;
+    transition: color 0.15s;
+  }
+  .next .go {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    align-self: end;
+    font-size: clamp(32px, 5vw, 64px);
+    color: var(--muted);
+    transition: transform 0.2s, color 0.15s;
   }
   .next:hover .title {
     color: var(--accent);
   }
-  .arrow {
-    display: inline-block;
-    transition: transform 0.3s var(--ease);
+  .next:hover .go {
+    color: var(--fg);
+    transform: translateX(8px);
   }
-  .next:hover .arrow {
-    transform: translateX(10px);
-  }
-  @media (max-width: 899px) {
+  @media (max-width: 900px) {
     .meta {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -303,14 +293,19 @@ const { Content } = await render(project);
       border-left: 0;
     }
     .meta div:nth-child(n + 3) {
-      border-top: 1px solid var(--line);
+      border-top: 1px solid var(--rule);
     }
-    .body,
-    .challenges ol {
+    .body {
       grid-template-columns: minmax(0, 1fr);
     }
-    .side {
+    .facts {
       position: static;
+    }
+    .challenges li {
+      grid-template-columns: 40px minmax(0, 1fr);
+    }
+    .challenges li p {
+      grid-column: 2;
     }
   }
 </style>

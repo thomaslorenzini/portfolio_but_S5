@@ -3,7 +3,7 @@
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---------- mobile menu: close after choosing a link ----------
-const menu = document.querySelector<HTMLDetailsElement>('.nav details.mobile');
+const menu = document.querySelector<HTMLDetailsElement>('.bar details.menu');
 menu?.addEventListener('click', (e) => {
   if ((e.target as HTMLElement).closest('a')) menu.open = false;
 });
@@ -67,16 +67,3 @@ document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
     }
   });
 });
-
-// ---------- buttons that follow the cursor a little ----------
-if (!reduce && matchMedia('(pointer: fine)').matches) {
-  document.querySelectorAll<HTMLElement>('[data-magnetic]').forEach((el) => {
-    el.addEventListener('pointermove', (e) => {
-      const r = el.getBoundingClientRect();
-      const x = (e.clientX - r.left - r.width / 2) * 0.18;
-      const y = (e.clientY - r.top - r.height / 2) * 0.28;
-      el.style.transform = `translate(${x}px, ${y}px)`;
-    });
-    el.addEventListener('pointerleave', () => (el.style.transform = ''));
-  });
-}

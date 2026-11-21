@@ -13,13 +13,12 @@ const fmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', ye
 ---
 
 <Base title={post.data.title} description={post.data.summary} noindex={post.data.draft}>
-  <article class="wrap post">
-    <a href="/veille" class="back mono"><span aria-hidden="true">←</span> Toute la veille</a>
+  <article class="page post">
+    <nav class="crumbs label" aria-label="Fil d’Ariane"><a href="/veille">← Veille</a></nav>
     <header>
-      <time class="mono" datetime={post.data.date.toISOString()}>{fmt.format(post.data.date)}</time>
+      <p class="label"><time datetime={post.data.date.toISOString()}>{fmt.format(post.data.date)}</time>{post.data.tags.length > 0 && ` · ${post.data.tags.join(', ')}`}</p>
       <h1>{post.data.title}</h1>
       <p class="sum">{post.data.summary}</p>
-      {post.data.tags.length > 0 && <ul class="chips">{post.data.tags.map((t) => <li>{t}</li>)}</ul>}
     </header>
     <div class="prose">
       <Content />
@@ -29,37 +28,26 @@ const fmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', ye
 
 <style>
   .post {
-    max-width: 780px;
+    max-width: 820px;
     display: flex;
     flex-direction: column;
     gap: 40px;
-    padding-top: 130px;
-    padding-bottom: 100px;
   }
-  .back {
-    align-self: flex-start;
-    display: inline-flex;
-    gap: 8px;
-    align-items: center;
-    min-height: 44px;
-    font-size: 13px;
-    color: var(--muted);
+  .crumbs {
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--rule);
   }
-  .back:hover {
-    color: var(--accent);
+  .crumbs a:hover {
+    color: var(--fg);
   }
   header {
     display: flex;
     flex-direction: column;
     gap: 18px;
   }
-  time {
-    font-size: 13px;
-    color: var(--accent);
-  }
   h1 {
-    font-size: clamp(40px, 6vw, 68px);
-    letter-spacing: -0.04em;
+    font-size: clamp(38px, 5.4vw, 64px);
+    letter-spacing: -0.045em;
   }
   .sum {
     font-size: 20px;

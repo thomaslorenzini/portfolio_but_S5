@@ -2,42 +2,55 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Kicker from '../components/Kicker.astro';
-import ProjectCard from '../components/ProjectCard.astro';
 import { SITE, SKILLS, SOFT_SKILLS, TIMELINE } from '../data/site';
 import { HERO_CHOICES, SHAPES } from '../scripts/stage/shapes';
 import { asciiDonut } from '../lib/ascii-donut';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-const poster = asciiDonut(64, 40);
+const poster = asciiDonut(120, 70);
+const CHAPTERS = 6;
 ---
 
 <Base>
-  <canvas id="stage" class="stage" aria-hidden="true"></canvas>
+  <div class="split">
+    <!-- The ASCII viewer: its own column, never under text. Purely decorative for assistive tech. -->
+    <aside class="viewer" aria-hidden="true">
+      <canvas id="stage"></canvas>
+      <pre class="poster">{poster}</pre>
+      <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+      <p class="hud top-left label">fig.<span data-hud-num>01</span> — <span data-hud-fig>Donut</span></p>
+      <p class="hud top-right label"><span data-hud-count>01</span> / {String(CHAPTERS).padStart(2, '0')}</p>
+      <p class="hud bottom-left label" data-hud-cursor>survolez l’objet</p>
+    </aside>
 
-  <!-- ============ HERO ============ -->
-  <section id="top" class="chapter hero" data-chapter data-shape="donut" data-side="right" aria-labelledby="hero-title">
-    <div class="wrap grid">
-      <div class="content">
-        <p class="status mono"><span class="dot live" aria-hidden="true"></span> Recherche un stage de S6 — {SITE.internshipPeriod}</p>
-        <h1 id="hero-title">Thomas<br /><span class="serif accent">Lorenzini</span></h1>
-        <p class="lead">
-          Développeur web fullstack, étudiant en 3<sup>e</sup> année de BUT Informatique. Je conçois des sites et des applications web,{' '}
-          <strong>de l’interface jusqu’à la base de données</strong>.
-        </p>
-        <div class="ctas">
-          <a href="#projets" class="btn primary" data-magnetic>Voir mes projets <span class="arrow" aria-hidden="true">→</span></a>
-          <a href="/cv.pdf" class="btn" download="CV-Thomas-Lorenzini.pdf" data-magnetic>Télécharger mon CV <span class="mono pdf">PDF</span></a>
+    <div class="flow">
+      <!-- ============ HERO ============ -->
+      <section id="top" class="chapter hero" data-chapter data-shape="donut" data-fig="Donut" aria-labelledby="hero-title">
+        <div class="hero-top">
+          <p class="label">Portfolio — BUT Informatique, 3<sup>e</sup> année</p>
+          <p class="label status"><span class="sq" aria-hidden="true"></span>Recherche un stage de S6 — {SITE.internshipPeriod}</p>
         </div>
-        <ul class="facts mono">
-          <li>BUT Informatique · {SITE.school}</li>
-          <li>{SITE.location}</li>
-          <li>React · Node.js · PostgreSQL</li>
-        </ul>
-      </div>
-      <div class="slot" data-stage-slot>
-        <pre class="poster" aria-hidden="true">{poster}</pre>
-        <div class="picker" role="group" aria-label="Changer la forme 3D">
-          <span class="mono label" aria-hidden="true">forme</span>
+
+        <div class="hero-main">
+          <h1 id="hero-title">Thomas<br />Lorenzini</h1>
+          <p class="lead">
+            Développeur web fullstack. Je conçois des sites et des applications web, de l’interface jusqu’à la base de données — et je les
+            livre.
+          </p>
+          <div class="ctas">
+            <a href="#projets" class="btn solid">Voir les projets <span aria-hidden="true">↓</span></a>
+            <a href="/cv.pdf" class="btn" download="CV-Thomas-Lorenzini.pdf">CV en PDF <span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+
+        <dl class="facts">
+          <div><dt class="label">Formation</dt><dd>BUT Informatique · {SITE.school}</dd></div>
+          <div><dt class="label">Basé</dt><dd>{SITE.location}</dd></div>
+          <div><dt class="label">Stack</dt><dd>React · Node.js · PostgreSQL</dd></div>
+        </dl>
+
+        <div class="picker" role="group" aria-label="Forme de l’objet ASCII">
+          <span class="label">Objet</span>
           {
             HERO_CHOICES.map((id, i) => (
               <button type="button" class="mono" data-shape-pick={id} aria-pressed={i === 0 ? 'true' : 'false'}>
@@ -46,19 +59,13 @@ const poster = asciiDonut(64, 40);
             ))
           }
         </div>
-        <p class="caption mono" aria-hidden="true">fig. 01 — rendu ASCII temps réel · la lumière suit le curseur</p>
-      </div>
-    </div>
-    <a href="#a-propos" class="scroll-hint mono">Défiler <span aria-hidden="true">↓</span></a>
-  </section>
+      </section>
 
-  <!-- ============ À PROPOS ============ -->
-  <section id="a-propos" class="chapter" data-chapter data-shape="mug" data-side="left" aria-labelledby="about-title">
-    <div class="wrap grid">
-      <div class="content">
+      <!-- ============ À PROPOS ============ -->
+      <section id="a-propos" class="chapter" data-chapter data-shape="mug" data-fig="Tasse de café" aria-labelledby="about-title">
         <Kicker num="01" text="À propos" />
-        <h2 id="about-title">Moins de promesses, plus de <span class="serif accent">choses qui marchent.</span></h2>
-        <div class="text reveal">
+        <h2 id="about-title">Moins de promesses, plus de choses qui marchent.</h2>
+        <div class="prose">
           <p>
             Je m’appelle Thomas, j’ai 20 ans et je suis en 3<sup>e</sup> année de <strong>BUT Informatique</strong> à {SITE.school}. À côté
             des cours, je code pour de vrais clients : le site d’une boutique de prêt-à-porter pendant mon stage de S4, un bot commandé
@@ -71,173 +78,171 @@ const poster = asciiDonut(64, 40);
           <p>
             J’utilise l’IA tous les jours : elle prend ce qui est long et répétitif, je garde l’architecture et les décisions. Plus une
             erreur coûterait cher, plus je vérifie de près. Pour rester à jour, je fais de la veille et j’en partage une partie sur{' '}
-            <a class="link" href="/veille">ma page Veille</a>.
+            <a href="/veille">ma page Veille</a>.
           </p>
         </div>
-        <ul class="soft">
+
+        <h3 class="sub label">Comment je travaille</h3>
+        <ol class="rows soft">
           {
-            SOFT_SKILLS.map((s) => (
-              <li class="reveal">
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
+            SOFT_SKILLS.map((s, i) => (
+              <li>
+                <span class="idx mono">{String.fromCharCode(97 + i)}.</span>
+                <div>
+                  <h4>{s.title}</h4>
+                  <p>{s.text}</p>
+                </div>
               </li>
             ))
           }
-        </ul>
-      </div>
-      <div class="slot" data-stage-slot>
-        <p class="caption mono" aria-hidden="true">fig. 02 — le carburant de tous les projets ci-dessous</p>
-      </div>
-    </div>
-  </section>
+        </ol>
+      </section>
 
-  <!-- ============ PROJETS ============ -->
-  <section id="projets" class="chapter" data-chapter data-shape="browser" data-side="right" aria-labelledby="projects-title">
-    <div class="wrap grid">
-      <div class="content">
+      <!-- ============ PROJETS ============ -->
+      <section id="projets" class="chapter" data-chapter data-shape="browser" data-fig="Navigateur" aria-labelledby="projects-title">
         <Kicker num="02" text="Projets" />
-        <h2 id="projects-title">Trois projets, <span class="serif accent">livrés.</span></h2>
-        <p class="intro reveal">
-          Un stage, un projet d’école en équipe, une mission freelance. Pour chacun : le contexte, ce que j’ai fait, et comment.
-        </p>
-        <div class="cards">
-          {projects.map((p, i) => <ProjectCard project={p} index={i} />)}
-        </div>
-      </div>
-      <div class="slot" data-stage-slot>
-        <p class="caption mono" aria-hidden="true">fig. 03 — une fenêtre, trois projets</p>
-      </div>
-    </div>
-  </section>
+        <h2 id="projects-title">Trois projets livrés.</h2>
+        <p class="intro">Un stage, un projet d’école en équipe, une mission freelance. Pour chacun : le contexte, ce que j’ai fait, et comment.</p>
 
-  <!-- ============ COMPÉTENCES ============ -->
-  <section id="competences" class="chapter" data-chapter data-shape="typescript" data-side="left" aria-labelledby="skills-title">
-    <div class="wrap grid">
-      <div class="content">
+        <ol class="rows projects">
+          {
+            projects.map((p, i) => (
+              <li>
+                <a href={`/projets/${p.id}`}>
+                  <span class="idx mono">{String(i + 1).padStart(2, '0')}</span>
+                  <span class="main">
+                    <span class="meta label">
+                      {p.data.context} · {p.data.category}
+                    </span>
+                    <span class="title" style={`view-transition-name: project-${p.id}`}>
+                      {p.data.title}
+                    </span>
+                    <span class="sum">{p.data.summary}</span>
+                    <span class="stack mono">{p.data.stack.join(' / ')}</span>
+                  </span>
+                  <span class="go mono" aria-hidden="true">→</span>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+
+      <!-- ============ COMPÉTENCES ============ -->
+      <section id="competences" class="chapter" data-chapter data-shape="typescript" data-fig="TypeScript" aria-labelledby="skills-title">
         <Kicker num="03" text="Compétences" />
-        <h2 id="skills-title">Ma <span class="serif accent">boîte à outils.</span></h2>
-        <p class="intro reveal">Ce que j’utilise au quotidien, et où je l’ai utilisé.</p>
-        <div class="skills">
+        <h2 id="skills-title">Ce que j’utilise, et où.</h2>
+        <p class="intro">Chaque outil listé ici a servi sur au moins un projet réel.</p>
+
+        <div class="rows skills" role="list">
           {
             SKILLS.map((g) => (
-              <section class="skill reveal" aria-label={g.group}>
-                <h3 class="mono">{g.group}</h3>
-                <ul class="chips">
+              <div class="skill" role="listitem">
+                <h3 class="label">{g.group}</h3>
+                <ul class="tags">
                   {g.items.map((s) => (
                     <li>{s}</li>
                   ))}
                 </ul>
-                <p class="seen mono">vu sur : {g.seen}</p>
-              </section>
+                <p class="seen mono">{g.seen}</p>
+              </div>
             ))
           }
         </div>
-      </div>
-      <div class="slot" data-stage-slot>
-        <p class="caption mono" aria-hidden="true">fig. 04 — TypeScript, partout où je peux</p>
-      </div>
-    </div>
-  </section>
+      </section>
 
-  <!-- ============ PARCOURS ============ -->
-  <section id="parcours" class="chapter" data-chapter data-shape="cap" data-side="right" aria-labelledby="path-title">
-    <div class="wrap grid">
-      <div class="content">
+      <!-- ============ PARCOURS ============ -->
+      <section id="parcours" class="chapter" data-chapter data-shape="cap" data-fig="Toque" aria-labelledby="path-title">
         <Kicker num="04" text="Parcours" />
-        <h2 id="path-title">Formation & <span class="serif accent">expériences.</span></h2>
-        <ol class="timeline">
+        <h2 id="path-title">Formation et expériences.</h2>
+
+        <ol class="rows timeline">
           {
             TIMELINE.map((t) => (
-              <li class="reveal">
-                <p class="when mono">{t.when}</p>
+              <li>
+                <span class="when mono">{t.when}</span>
                 <div>
-                  <h3>{t.href ? <a href={t.href}>{t.title} <span aria-hidden="true">↗</span></a> : t.title}</h3>
-                  <p class="place mono">{t.place}</p>
+                  <h3>{t.href ? <a href={t.href} class="link">{t.title}</a> : t.title}</h3>
+                  <p class="place label">{t.place}</p>
                   <p class="desc">{t.text}</p>
                 </div>
               </li>
             ))
           }
         </ol>
-        <a href="/veille" class="veille reveal">
-          <span class="mono label">Veille technologique</span>
-          <span class="big">Ce que je lis, teste et retiens <span class="arrow" aria-hidden="true">→</span></span>
-        </a>
-      </div>
-      <div class="slot" data-stage-slot>
-        <p class="caption mono" aria-hidden="true">fig. 05 — diplôme visé : 2027</p>
-      </div>
-    </div>
-  </section>
 
-  <!-- ============ CONTACT ============ -->
-  <section id="contact" class="chapter" data-chapter data-shape="envelope" data-side="left" aria-labelledby="contact-title">
-    <div class="wrap grid">
-      <div class="content">
+        <a href="/veille" class="veille">
+          <span class="label">Veille technologique</span>
+          <span class="big">Ce que je lis, teste et retiens</span>
+          <span class="go mono" aria-hidden="true">→</span>
+        </a>
+      </section>
+
+      <!-- ============ CONTACT ============ -->
+      <section id="contact" class="chapter" data-chapter data-shape="envelope" data-fig="Enveloppe" aria-labelledby="contact-title">
         <Kicker num="05" text="Contact" />
-        <h2 id="contact-title">Un stage, une question ? <span class="serif accent">Écrivez-moi.</span></h2>
+        <h2 id="contact-title">Un stage, une question ? Écrivez-moi.</h2>
         <p class="intro">Je réponds à chaque message. Quelques lignes suffisent : qui vous êtes, et ce que vous proposez.</p>
 
         <form class="form" method="post" action="/api/contact" data-contact-form>
-          <div class="row2">
-            <label>
-              <span>Nom</span>
-              <input name="name" type="text" autocomplete="name" required maxlength="100" />
-            </label>
-            <label>
-              <span>Email</span>
-              <input name="email" type="email" autocomplete="email" required maxlength="200" />
-            </label>
+          <div class="field">
+            <label for="f-name" class="label">Nom</label>
+            <input id="f-name" name="name" type="text" autocomplete="name" required maxlength="100" />
           </div>
-          <label>
-            <span>Message</span>
-            <textarea name="message" rows="5" required minlength="10" maxlength="5000"></textarea>
-          </label>
-          <label class="hp" aria-hidden="true">
-            Ne pas remplir
-            <input name="website" type="text" tabindex="-1" autocomplete="off" />
-          </label>
-          <div class="send">
-            <button type="submit" class="btn primary" data-magnetic>Envoyer le message <span class="arrow" aria-hidden="true">→</span></button>
+          <div class="field">
+            <label for="f-email" class="label">Email</label>
+            <input id="f-email" name="email" type="email" autocomplete="email" required maxlength="200" />
+          </div>
+          <div class="field full">
+            <label for="f-message" class="label">Message</label>
+            <textarea id="f-message" name="message" rows="6" required minlength="10" maxlength="5000"></textarea>
+          </div>
+          <div class="hp" aria-hidden="true">
+            <label for="f-website">Ne pas remplir</label>
+            <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+          <div class="send full">
+            <button type="submit" class="btn solid">Envoyer <span aria-hidden="true">→</span></button>
             <p class="status-msg" role="status" aria-live="polite" data-form-status></p>
           </div>
-          <p class="privacy">
+          <p class="privacy full">
             Vos données servent uniquement à vous répondre : elles ne sont ni stockées sur ce site, ni partagées.{' '}
             <a class="link" href="/mentions-legales#donnees">En savoir plus</a>
           </p>
         </form>
 
-        <ul class="direct">
-          <li>
-            <span class="mono label">Email</span>
-            <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
-            <button type="button" class="copy mono" data-copy={SITE.email} hidden><span data-label>Copier</span></button>
-          </li>
-          <li>
-            <span class="mono label">GitHub</span>
-            <a href={SITE.github} target="_blank" rel="me noopener">{SITE.githubLabel}<span class="sr-only"> (nouvel onglet)</span></a>
-          </li>
+        <dl class="rows direct">
+          <div>
+            <dt class="label">Email</dt>
+            <dd>
+              <a href={`mailto:${SITE.email}`} class="link">{SITE.email}</a>
+              <button type="button" class="copy mono" data-copy={SITE.email} hidden><span data-label>Copier</span></button>
+            </dd>
+          </div>
+          <div>
+            <dt class="label">GitHub</dt>
+            <dd><a href={SITE.github} target="_blank" rel="me noopener" class="link">{SITE.githubLabel}<span class="sr-only"> (nouvel onglet)</span></a></dd>
+          </div>
           {
             SITE.linkedin && (
-              <li>
-                <span class="mono label">LinkedIn</span>
-                <a href={SITE.linkedin} target="_blank" rel="me noopener">
-                  Profil LinkedIn<span class="sr-only"> (nouvel onglet)</span>
-                </a>
-              </li>
+              <div>
+                <dt class="label">LinkedIn</dt>
+                <dd>
+                  <a href={SITE.linkedin} target="_blank" rel="me noopener" class="link">
+                    Profil LinkedIn<span class="sr-only"> (nouvel onglet)</span>
+                  </a>
+                </dd>
+              </div>
             )
           }
-          <li>
-            <span class="mono label">CV</span>
-            <a href="/cv.pdf" download="CV-Thomas-Lorenzini.pdf">Télécharger le PDF</a>
-          </li>
-        </ul>
-      </div>
-      <div class="slot" data-stage-slot>
-        <p class="caption mono" aria-hidden="true">fig. 06 — à vous de l’ouvrir</p>
-      </div>
+          <div>
+            <dt class="label">CV</dt>
+            <dd><a href="/cv.pdf" download="CV-Thomas-Lorenzini.pdf" class="link">Télécharger le PDF</a> · <a href="/cv" class="link">version web</a></dd>
+          </div>
+        </dl>
+      </section>
     </div>
-  </section>
+  </div>
 </Base>
 
 <script>
@@ -248,6 +253,7 @@ const poster = asciiDonut(64, 40);
   const canvas = document.querySelector<HTMLCanvasElement>('#stage');
   let stage: Stage | null = null;
 
+  // ---------- the ASCII stage, loaded after the page ----------
   const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
   const boot = async () => {
     if (!canvas || conn?.saveData) return root.classList.add('stage-off');
@@ -264,35 +270,57 @@ const poster = asciiDonut(64, 40);
   if (document.readyState === 'complete') idle(boot);
   else addEventListener('load', () => idle(boot), { once: true });
 
-  // hero shape picker
+  // ---------- viewer labels + current section in the menu ----------
+  const chapters = [...document.querySelectorAll<HTMLElement>('[data-chapter]')];
+  const hudNum = document.querySelector('[data-hud-num]');
+  const hudFig = document.querySelector('[data-hud-fig]');
+  const hudCount = document.querySelector('[data-hud-count]');
+  const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('[data-nav]')].map((a) => [a.dataset.nav, a]));
+  const pad = (n: number) => String(n + 1).padStart(2, '0');
+  const setHud = (i: number) => {
+    if (hudNum) hudNum.textContent = pad(i);
+    if (hudCount) hudCount.textContent = pad(i);
+    if (hudFig) hudFig.textContent = chapters[i]?.dataset.fig ?? '';
+  };
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        links.get(e.target.id)?.classList.toggle('active', e.isIntersecting);
+        if (e.isIntersecting) setHud(chapters.indexOf(e.target as HTMLElement));
+      }
+    },
+    { rootMargin: '-45% 0px -50% 0px' },
+  );
+  chapters.forEach((s) => io.observe(s));
+
+  // ---------- hero shape picker ----------
   const picks = [...document.querySelectorAll<HTMLButtonElement>('[data-shape-pick]')];
   picks.forEach((btn) =>
     btn.addEventListener('click', () => {
       picks.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      if (chapters[0]) chapters[0].dataset.fig = btn.textContent?.trim() ?? '';
+      setHud(0);
       stage?.setHeroShape(btn.dataset.shapePick as ShapeId);
     }),
   );
 
-  // highlight the current chapter in the floating menu
-  const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('[data-nav]')].map((a) => [a.dataset.nav, a]));
-  const io = new IntersectionObserver(
-    (entries) => {
-      for (const e of entries) links.get(e.target.id)?.classList.toggle('active', e.isIntersecting);
+  // ---------- cursor readout in the viewer ----------
+  const viewer = document.querySelector<HTMLElement>('.viewer');
+  const readout = document.querySelector<HTMLElement>('[data-hud-cursor]');
+  const sign = (v: number) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2);
+  addEventListener(
+    'pointermove',
+    (e) => {
+      if (!viewer || !readout || e.pointerType !== 'mouse') return;
+      const r = viewer.getBoundingClientRect();
+      const x = ((e.clientX - r.left) / r.width) * 2 - 1;
+      const y = -(((e.clientY - r.top) / r.height) * 2 - 1);
+      readout.textContent = Math.abs(x) <= 1 && Math.abs(y) <= 1 ? `x ${sign(x)}   y ${sign(y)}` : 'survolez l’objet';
     },
-    { rootMargin: '-45% 0px -50% 0px' },
-  );
-  document.querySelectorAll('[data-chapter]').forEach((s) => io.observe(s));
-
-  // project cards: a soft light follows the cursor
-  document.querySelectorAll<HTMLElement>('.card').forEach((card) =>
-    card.addEventListener('pointermove', (e) => {
-      const r = card.getBoundingClientRect();
-      card.style.setProperty('--mx', `${e.clientX - r.left}px`);
-      card.style.setProperty('--my', `${e.clientY - r.top}px`);
-    }),
+    { passive: true },
   );
 
-  // contact form: send without leaving the page (the form also works without JavaScript)
+  // ---------- contact form: send without leaving the page (it also works without JavaScript) ----------
   const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
   const status = form?.querySelector<HTMLElement>('[data-form-status]');
   form?.addEventListener('submit', async (e) => {
@@ -308,7 +336,7 @@ const poster = asciiDonut(64, 40);
       if (!res.ok) throw new Error(data.error || 'L’envoi a échoué.');
       form.reset();
       status.dataset.state = 'ok';
-      status.textContent = 'Message envoyé, merci ! Je vous réponds rapidement.';
+      status.textContent = 'Message envoyé. Merci, je vous réponds rapidement.';
     } catch (err) {
       status.dataset.state = 'error';
       status.textContent = `${(err as Error).message} Vous pouvez aussi m’écrire directement par email.`;
@@ -319,332 +347,343 @@ const poster = asciiDonut(64, 40);
 </script>
 
 <style>
-  .stage {
-    position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: 100vh;
-    z-index: 0;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 1.2s var(--ease);
+  /* ---------- layout: viewer on the left, content on the right ---------- */
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+    padding-top: var(--bar);
   }
-  :global(html.stage-ready) .stage {
+  .viewer {
+    position: sticky;
+    top: var(--bar);
+    height: calc(100vh - var(--bar));
+    height: calc(100svh - var(--bar));
+    border-right: 1px solid var(--rule);
+    overflow: hidden;
+  }
+  #stage {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.8s;
+  }
+  :global(html.stage-ready) #stage {
     opacity: 1;
   }
+  .poster {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin: 0;
+    transform: translate(-50%, -50%);
+    font-family: var(--mono);
+    font-size: 8px;
+    line-height: 8px;
+    color: var(--accent);
+    white-space: pre;
+    transition: opacity 0.6s;
+  }
+  :global(html.stage-ready) .poster {
+    opacity: 0;
+  }
+  .corner {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border: 0 solid var(--rule-strong);
+  }
+  .tl {
+    top: 16px;
+    left: 16px;
+    border-top-width: 1px;
+    border-left-width: 1px;
+  }
+  .tr {
+    top: 16px;
+    right: 16px;
+    border-top-width: 1px;
+    border-right-width: 1px;
+  }
+  .bl {
+    bottom: 16px;
+    left: 16px;
+    border-bottom-width: 1px;
+    border-left-width: 1px;
+  }
+  .br {
+    bottom: 16px;
+    right: 16px;
+    border-bottom-width: 1px;
+    border-right-width: 1px;
+  }
+  .hud {
+    position: absolute;
+    font-size: 11px;
+    white-space: pre;
+  }
+  .top-left {
+    top: 32px;
+    left: 32px;
+  }
+  .top-right {
+    top: 32px;
+    right: 32px;
+  }
+  .bottom-left {
+    bottom: 32px;
+    left: 32px;
+  }
 
+  .flow {
+    min-width: 0;
+  }
   .chapter {
-    position: relative;
-    z-index: 1;
-  }
-  .grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-    gap: clamp(24px, 4vw, 64px);
-    align-items: center;
-    min-height: 100vh;
-    min-height: 100svh;
-    padding-block: 140px 100px;
-  }
-  .chapter[data-side='left'] .content {
-    order: 2;
-  }
-  .content {
     display: flex;
     flex-direction: column;
     gap: 28px;
-    min-width: 0;
+    min-height: calc(100svh - var(--bar));
+    padding: 88px var(--pad) 96px;
+    border-bottom: 1px solid var(--rule);
   }
-  .slot {
-    position: relative;
-    align-self: stretch;
-    min-height: 420px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-  }
-  .caption {
-    position: sticky;
-    top: calc(50vh + min(33vh, 260px));
-    margin-top: auto;
-    font-size: 12px;
-    letter-spacing: 0.04em;
-    color: var(--dim);
-    text-align: center;
-  }
-
   h2 {
-    font-size: clamp(40px, 5.2vw, 72px);
+    max-width: 18ch;
+    font-size: clamp(32px, 3.4vw, 52px);
   }
   .intro {
-    max-width: 560px;
-    font-size: 19px;
+    max-width: 52ch;
+    font-size: 18px;
     color: var(--fg-2);
   }
+  sup {
+    font-size: 0.65em;
+    line-height: 0;
+  }
 
-  /* hero */
-  .hero .grid {
-    padding-block: 120px 80px;
+  /* ---------- hero ---------- */
+  .hero {
+    justify-content: space-between;
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+  .hero-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 24px;
   }
   .status {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    font-size: 13px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-  h1 {
-    font-size: clamp(64px, 9vw, 128px);
-    line-height: 0.9;
-    letter-spacing: -0.05em;
-  }
-  h1 .serif {
-    letter-spacing: -0.02em;
-  }
-  .lead {
-    max-width: 540px;
-    font-size: clamp(18px, 1.6vw, 21px);
-    line-height: 1.55;
     color: var(--fg-2);
   }
-  .lead strong {
-    color: var(--fg);
-    font-weight: 600;
+  .sq {
+    width: 7px;
+    height: 7px;
+    background: var(--accent);
+    animation: blink 1.6s steps(2, jump-none) infinite;
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0.2;
+    }
+  }
+  .hero-main {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  h1 {
+    font-size: clamp(56px, 7vw, 112px);
+    line-height: 0.9;
+    letter-spacing: -0.055em;
+  }
+  .lead {
+    max-width: 30ch;
+    font-size: clamp(19px, 1.7vw, 24px);
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    color: var(--fg-2);
   }
   .ctas {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
   }
-  .pdf {
-    font-size: 11px;
-    padding: 2px 6px;
-    border-radius: 4px;
-    border: 1px solid currentColor;
-    opacity: 0.7;
+  .ctas .btn {
+    min-width: 210px;
   }
   .facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 28px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     margin: 0;
-    padding: 18px 0 0;
-    list-style: none;
-    border-top: 1px solid var(--line);
-    font-size: 13px;
-    color: var(--muted);
+    border-top: 1px solid var(--rule);
   }
-  .poster {
-    margin: 0;
-    font-family: var(--mono);
-    font-size: 14px;
-    line-height: 14px;
-    color: var(--accent);
-    white-space: pre;
-    overflow: hidden;
-    max-width: 100%;
-    transition: opacity 0.8s var(--ease);
+  .facts div {
+    padding: 14px 16px 0 0;
   }
-  :global(html.stage-ready) .poster {
-    opacity: 0;
+  .facts div + div {
+    padding-left: 16px;
+    border-left: 1px solid var(--rule);
+  }
+  .facts dd {
+    margin: 6px 0 0;
+    font-size: 15px;
   }
   .picker {
-    position: absolute;
-    bottom: 64px;
-    display: flex;
+    display: none;
     align-items: center;
-    gap: 4px;
-    padding: 4px 4px 4px 14px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: rgba(18, 17, 16, 0.72);
-    backdrop-filter: blur(10px);
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.6s var(--ease) 0.8s;
+    align-self: flex-start;
+    border: 1px solid var(--rule-strong);
   }
   :global(html.stage-ready) .picker {
-    opacity: 1;
-    visibility: visible;
+    display: inline-flex;
   }
   .picker .label {
-    margin-right: 6px;
+    padding: 0 12px;
     font-size: 11px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--dim);
   }
   .picker button {
     min-height: 40px;
     padding: 0 14px;
     border: 0;
-    border-radius: 999px;
+    border-left: 1px solid var(--rule-strong);
     background: transparent;
-    color: var(--fg-2);
-    font-size: 13px;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     cursor: pointer;
-    transition:
-      background 0.2s,
-      color 0.2s;
+    transition: color 0.15s, background 0.15s;
   }
   .picker button:hover {
     color: var(--fg);
   }
   .picker button[aria-pressed='true'] {
-    background: var(--accent);
-    color: var(--on-accent);
-  }
-  .hero .caption {
-    position: absolute;
-    bottom: 24px;
-    margin: 0;
-  }
-  .scroll-hint {
-    position: absolute;
-    left: 50%;
-    bottom: 22px;
-    transform: translateX(-50%);
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 44px;
-    font-size: 12px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--dim);
-  }
-  .scroll-hint span {
-    animation: nudge 1.8s var(--ease) infinite;
-  }
-  @keyframes nudge {
-    50% {
-      transform: translateY(4px);
-    }
+    background: var(--fg);
+    color: var(--bg);
   }
 
-  /* about */
-  .text {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    max-width: 600px;
-    font-size: 18px;
-    color: var(--fg-2);
-  }
-  .text strong {
-    color: var(--fg);
-    font-weight: 600;
-  }
-  .soft {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+  /* ---------- rows: the shared list pattern (rules between items, no boxes) ---------- */
+  .rows {
     margin: 0;
     padding: 0;
     list-style: none;
+    border-top: 1px solid var(--rule);
   }
-  .soft li {
-    padding: 20px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: rgba(18, 17, 16, 0.7);
+  .rows > li,
+  .rows > div {
+    border-bottom: 1px solid var(--rule);
   }
-  .soft h3 {
-    font-size: 17px;
-    letter-spacing: -0.01em;
-    margin-bottom: 6px;
-  }
-  .soft h3::before {
-    content: '→ ';
+  .idx {
+    font-size: 12px;
     color: var(--accent);
+  }
+  .sub {
+    margin-top: 16px;
+  }
+
+  .soft li {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    padding: 18px 0;
+  }
+  .soft h4 {
+    margin: 0 0 4px;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
   }
   .soft p {
-    font-size: 15px;
     color: var(--muted);
+    font-size: 16px;
   }
 
-  /* projects */
-  .cards {
+  .projects a {
     display: grid;
-    gap: 16px;
+    grid-template-columns: 40px minmax(0, 1fr) 32px;
+    gap: 0 8px;
+    padding: 26px 0;
   }
-
-  /* skills */
-  .skills {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-  .skill {
+  .projects .main {
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    padding: 22px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: rgba(18, 17, 16, 0.7);
+    gap: 8px;
   }
-  .skill:last-child {
-    grid-column: 1 / -1;
+  .projects .idx {
+    padding-top: 4px;
   }
-  .skill h3 {
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+  .projects .title {
+    font-size: clamp(28px, 2.6vw, 40px);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    transition: color 0.15s;
+  }
+  .projects .sum {
+    max-width: 56ch;
+    color: var(--fg-2);
+    font-size: 16px;
+  }
+  .projects .stack {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .go {
+    align-self: start;
+    justify-self: end;
+    padding-top: 30px;
+    font-size: 18px;
+    color: var(--muted);
+    transition: transform 0.2s, color 0.15s;
+  }
+  .projects a:hover .title {
     color: var(--accent);
   }
-  .seen {
-    margin-top: auto;
-    font-size: 12px;
-    color: var(--dim);
+  .projects a:hover .go,
+  .veille:hover .go {
+    color: var(--fg);
+    transform: translateX(4px);
   }
 
-  /* path */
-  .timeline {
+  .skill {
     display: grid;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    border-left: 1px solid var(--line-2);
+    grid-template-columns: 140px minmax(0, 1fr);
+    gap: 8px 16px;
+    padding: 18px 0;
   }
+  .skill h3 {
+    padding-top: 1px;
+  }
+  .seen {
+    grid-column: 2;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .seen::before {
+    content: 'vu sur : ';
+  }
+
   .timeline li {
-    position: relative;
     display: grid;
-    grid-template-columns: 130px minmax(0, 1fr);
-    gap: 20px;
-    padding: 0 0 30px 26px;
-  }
-  .timeline li::before {
-    content: '';
-    position: absolute;
-    left: -5px;
-    top: 8px;
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--bg);
-    border: 1.5px solid var(--accent);
+    grid-template-columns: 140px minmax(0, 1fr);
+    gap: 4px 16px;
+    padding: 22px 0;
   }
   .when {
-    padding-top: 2px;
+    padding-top: 3px;
     font-size: 13px;
     color: var(--accent);
   }
   .timeline h3 {
-    font-size: 21px;
-    letter-spacing: -0.015em;
-  }
-  .timeline h3 a:hover {
-    color: var(--accent);
+    font-size: 20px;
+    letter-spacing: -0.02em;
   }
   .place {
-    margin-top: 4px;
-    font-size: 13px;
-    color: var(--muted);
+    margin-top: 6px;
+    font-size: 11px;
   }
   .desc {
     margin-top: 8px;
@@ -652,82 +691,72 @@ const poster = asciiDonut(64, 40);
     color: var(--fg-2);
   }
   .veille {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 24px 26px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: linear-gradient(120deg, var(--accent-soft), rgba(18, 17, 16, 0.7) 60%);
-    transition: border-color 0.3s var(--ease);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 32px;
+    gap: 6px 8px;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--rule);
   }
-  .veille:hover {
-    border-color: rgba(242, 160, 61, 0.5);
-  }
-  .veille .label {
-    font-size: 12px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--accent);
+  .veille .label,
+  .veille .big {
+    grid-column: 1;
   }
   .veille .big {
-    font-size: 22px;
+    font-size: 24px;
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
+    transition: color 0.15s;
   }
-  .arrow {
-    display: inline-block;
-    transition: transform 0.3s var(--ease);
+  .veille .go {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    padding-top: 14px;
   }
-  .veille:hover .arrow {
-    transform: translateX(5px);
+  .veille:hover .big {
+    color: var(--accent);
   }
 
-  /* contact */
+  /* ---------- contact ---------- */
   .form {
     display: grid;
-    gap: 16px;
-    padding: 28px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: rgba(18, 17, 16, 0.78);
-    backdrop-filter: blur(6px);
-  }
-  .row2 {
-    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+    gap: 20px 16px;
   }
-  .form label {
-    display: grid;
+  .field {
+    display: flex;
+    flex-direction: column;
     gap: 8px;
-    font-size: 14px;
-    color: var(--muted);
+  }
+  .full {
+    grid-column: 1 / -1;
   }
   .form input,
   .form textarea {
     width: 100%;
     min-height: 48px;
     padding: 12px 14px;
-    border: 1px solid var(--line-2);
-    border-radius: 10px;
-    background: var(--bg);
+    border: 1px solid var(--rule-strong);
+    border-radius: 0;
+    background: transparent;
     color: var(--fg);
     font: inherit;
     font-size: 16px;
-    transition: border-color 0.2s;
+    transition: border-color 0.15s;
   }
   .form textarea {
     resize: vertical;
   }
+  .form input:hover,
+  .form textarea:hover {
+    border-color: var(--muted);
+  }
   .form input:focus,
   .form textarea:focus {
     outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-soft);
+    border-color: var(--fg);
   }
   .hp {
-    position: absolute !important;
+    position: absolute;
     left: -9999px;
     width: 1px;
     height: 1px;
@@ -739,96 +768,124 @@ const poster = asciiDonut(64, 40);
     align-items: center;
     gap: 16px;
   }
-  .send button:disabled {
-    opacity: 0.6;
-    cursor: wait;
+  .send .btn {
+    min-width: 180px;
   }
   .status-msg {
     font-size: 15px;
     color: var(--muted);
   }
   .status-msg[data-state='ok'] {
-    color: #7ee0a1;
+    color: var(--fg);
   }
   .status-msg[data-state='error'] {
-    color: #ff9b85;
+    color: #ff9e8a;
   }
   .privacy {
     font-size: 13px;
-    color: var(--dim);
+    color: var(--muted);
   }
   .direct {
-    display: grid;
-    gap: 2px;
     margin: 0;
-    padding: 0;
-    list-style: none;
   }
-  .direct li {
+  .direct div {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr);
+    gap: 4px 16px;
+    align-items: center;
+    min-height: 56px;
+    padding: 8px 0;
+  }
+  .direct dd {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 6px 16px;
-    min-height: 48px;
-    border-bottom: 1px solid var(--line);
-  }
-  .direct .label {
-    width: 80px;
-    font-size: 12px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--dim);
-  }
-  .direct a {
-    font-size: 17px;
-    transition: color 0.2s;
-  }
-  .direct a:hover {
-    color: var(--accent);
+    margin: 0;
   }
   .copy {
-    min-height: 36px;
-    padding: 0 12px;
-    border: 1px solid var(--line-2);
-    border-radius: 999px;
+    min-height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--rule-strong);
     background: transparent;
     color: var(--muted);
-    font-size: 12px;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     cursor: pointer;
+    transition: color 0.15s, border-color 0.15s;
   }
   .copy:hover,
   .copy:global(.done) {
-    border-color: var(--accent);
-    color: var(--accent);
+    color: var(--fg);
+    border-color: var(--fg);
   }
 
-  /* ---------- small screens: one column, the ASCII stage becomes a faint backdrop ---------- */
-  @media (max-width: 899px) {
-    .grid {
+  /* ---------- below 1024px: the viewer becomes a sticky band above the text ---------- */
+  @media (max-width: 1023px) {
+    .split {
       grid-template-columns: minmax(0, 1fr);
-      min-height: auto;
-      padding-block: 120px 64px;
     }
-    .chapter[data-side='left'] .content {
-      order: 0;
+    .viewer {
+      z-index: 10;
+      height: 34svh;
+      background: var(--bg);
+      border-right: 0;
+      border-bottom: 1px solid var(--rule);
     }
-    .slot {
+    .poster,
+    .bottom-left,
+    .corner {
       display: none;
     }
-    .hero .grid {
-      min-height: 100svh;
+    .hud {
+      font-size: 10px;
     }
-    .soft,
-    .skills,
-    .row2 {
+    .top-left,
+    .top-right {
+      top: 14px;
+    }
+    .top-left {
+      left: 16px;
+    }
+    .top-right {
+      right: 16px;
+    }
+    .chapter {
+      min-height: 0;
+      padding-top: 56px;
+      padding-bottom: 64px;
+    }
+    .hero {
+      gap: 32px;
+      padding-top: 28px;
+    }
+  }
+  @media (max-width: 640px) {
+    .facts {
       grid-template-columns: minmax(0, 1fr);
     }
-    .timeline li {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 4px;
+    .facts div + div {
+      padding-left: 0;
+      border-left: 0;
+    }
+    .facts div {
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .ctas .btn {
+      flex: 1 1 100%;
     }
     .form {
-      padding: 20px;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .skill,
+    .timeline li,
+    .direct div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .seen {
+      grid-column: 1;
     }
   }
 </style>

@@ -11,17 +11,17 @@ const donut = asciiDonut(30, 15, 0.7, 0.4, '.:-=+*#%@');
 ---
 
 <Base title="CV" description="CV de Thomas Lorenzini, développeur web fullstack, étudiant en 3e année de BUT Informatique.">
-  <div class="wrap screen">
-    <div class="bar">
-      <p class="mono">CV — version web. Le même document existe en PDF.</p>
-      <a href="/cv.pdf" class="btn primary small" download="CV-Thomas-Lorenzini.pdf">Télécharger le PDF <span aria-hidden="true">↓</span></a>
+  <div class="screen">
+    <div class="topline">
+      <p class="label">CV — version web · le même document existe en PDF</p>
+      <a href="/cv.pdf" class="btn solid" download="CV-Thomas-Lorenzini.pdf">Télécharger le PDF <span aria-hidden="true">↓</span></a>
     </div>
 
     <article class="sheet" aria-label="CV de Thomas Lorenzini">
       <header class="top">
         <div>
           <p class="status mono"><span class="dot" aria-hidden="true"></span> Recherche un stage de S6 — {SITE.internshipPeriod}</p>
-          <h1>Thomas <span class="serif">Lorenzini</span></h1>
+          <h1>Thomas Lorenzini</h1>
           <p class="role">Développeur web fullstack · Étudiant en 3<sup>e</sup> année de BUT Informatique</p>
         </div>
         <pre class="art" aria-hidden="true">{donut}</pre>
@@ -43,7 +43,7 @@ const donut = asciiDonut(30, 15, 0.7, 0.4, '.:-=+*#%@');
             SKILLS.map((g) => (
               <section>
                 <h2>{g.group}</h2>
-                <ul class="tags">
+                <ul class="cvtags">
                   {g.items.map((s) => (
                     <li>{s}</li>
                   ))}
@@ -136,10 +136,9 @@ const donut = asciiDonut(30, 15, 0.7, 0.4, '.:-=+*#%@');
     flex-direction: column;
     align-items: center;
     gap: 24px;
-    padding-top: 120px;
-    padding-bottom: 80px;
+    padding: calc(var(--bar) + 40px) var(--pad) 80px;
   }
-  .bar {
+  .topline {
     width: 100%;
     max-width: 210mm;
     display: flex;
@@ -148,17 +147,14 @@ const donut = asciiDonut(30, 15, 0.7, 0.4, '.:-=+*#%@');
     align-items: center;
     gap: 12px;
   }
-  .bar p {
-    font-size: 13px;
-    color: var(--muted);
-  }
+
 
   /* ---------- the sheet: paper, ink, the site's orange ---------- */
   .sheet {
     --ink: #151412;
     --ink-2: #4a4640;
     --paper: #fbf9f5;
-    --cv-accent: #c76a0a;
+    --cv-accent: #a35200;
     width: 210mm;
     max-width: 100%;
     min-height: 297mm;
@@ -169,8 +165,7 @@ const donut = asciiDonut(30, 15, 0.7, 0.4, '.:-=+*#%@');
     color: var(--ink);
     font-size: 9.6pt;
     line-height: 1.45;
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
-    border-radius: 4px;
+
   }
   .sheet a {
     color: inherit;
@@ -203,9 +198,6 @@ const donut = asciiDonut(30, 15, 0.7, 0.4, '.:-=+*#%@');
     font-size: 34pt;
     letter-spacing: -0.045em;
     line-height: 0.95;
-  }
-  h1 .serif {
-    color: var(--cv-accent);
   }
   .role {
     margin-top: 3mm;
@@ -253,20 +245,21 @@ const donut = asciiDonut(30, 15, 0.7, 0.4, '.:-=+*#%@');
     padding: 0;
     list-style: none;
   }
-  .tags {
+  .cvtags {
     display: flex;
     flex-wrap: wrap;
-    gap: 1.4mm;
     margin: 0;
     padding: 0;
     list-style: none;
-  }
-  .tags li {
-    padding: 0.4mm 2mm;
-    border: 0.6pt solid #cfc9bf;
-    border-radius: 99px;
     font-family: var(--mono);
-    font-size: 7.4pt;
+    font-size: 7.8pt;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+  .cvtags li:not(:last-child)::after {
+    content: '/';
+    margin: 0 1.6mm;
+    color: #b9b2a6;
   }
   .item + .item {
     margin-top: 3.5mm;
@@ -307,11 +300,11 @@ const donut = asciiDonut(30, 15, 0.7, 0.4, '.:-=+*#%@');
       size: A4;
       margin: 0;
     }
-    :global(.nav-shell),
-    :global(.footer),
+    :global(header.bar),
+    :global(footer.foot),
     :global(.skip),
     :global(astro-dev-toolbar),
-    .bar {
+    .topline {
       display: none !important;
     }
     :global(html),

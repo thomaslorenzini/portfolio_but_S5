@@ -30,8 +30,8 @@ export function buildAtlas(font: string): THREE.Texture {
  */
 const VERTEX = /* glsl */ `
   uniform mat3 uRot;
-  uniform float uScale, uMix, uBurst, uTime, uDpr, uPush, uDepthBias, uRelief;
-  uniform vec2 uRes, uCell, uOffset, uMouse;
+  uniform float uScale, uMix, uBurst, uTime, uDpr, uDepthBias, uRelief;
+  uniform vec2 uRes, uCell;
   uniform vec3 uLight;
   attribute vec3 aPosA, aNorA, aPosB, aNorB;
   attribute vec4 aRand;
@@ -54,15 +54,8 @@ const VERTEX = /* glsl */ `
     n = normalize(uRot * n);
 
     vec4 clip = projectionMatrix * viewMatrix * vec4(p, 1.0);
-    vec2 ndc = clip.xy / clip.w + uOffset;
+    vec2 ndc = clip.xy / clip.w;
     vec2 px = (ndc * 0.5 + 0.5) * uRes;
-
-    // the cursor pushes characters aside, like a finger through sand
-    vec2 d = px - uMouse;
-    float dist = length(d);
-    float push = uPush * exp(-dist * dist / 9000.0);
-    px += d / max(dist, 1.0) * push * 34.0;
-
     px = (floor(px / uCell) + 0.5) * uCell;
     ndc = px / uRes * 2.0 - 1.0;
     gl_Position = vec4(ndc * clip.w, clip.z + uDepthBias * clip.w, clip.w);
@@ -72,7 +65,7 @@ const VERTEX = /* glsl */ `
     float spec = pow(max(dot(reflect(-uLight, n), vec3(0.0, 0.0, 1.0)), 0.0), 14.0);
     float b = clamp(0.06 + 0.58 * lit + 0.35 * spec + zl * uRelief, 0.0, 1.0);
     float g = floor(b * ${RAMP.length - 1}.0 + 0.5);
-    float wild = max(fly * uBurst, push);
+    float wild = fly * uBurst;
     if (wild > 0.18) g = floor(hash(aRand.z * 91.7 + floor(uTime * 14.0)) * ${RAMP.length}.0);
     vGlyph = g;
     vBright = mix(0.4 + 0.6 * b, 0.6, clamp(wild, 0.0, 1.0));

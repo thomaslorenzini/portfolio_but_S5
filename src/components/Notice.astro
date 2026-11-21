@@ -1,5 +1,5 @@
 ---
-/** A short full-screen message (404, form confirmation…) with a static ASCII donut. */
+/** A short message page (404, form confirmation…) next to a static ASCII donut. */
 import { asciiDonut } from '../lib/ascii-donut';
 
 interface Props {
@@ -8,60 +8,64 @@ interface Props {
   text: string;
 }
 const { code, title, text } = Astro.props;
-const art = asciiDonut(48, 24, 1.2, 2.1);
+const art = asciiDonut(80, 48, 1.2, 2.1);
 ---
 
-<section class="wrap notice">
-  <pre aria-hidden="true">{art}</pre>
-  <p class="code mono">{code}</p>
-  <h1>{title}</h1>
-  <p class="text">{text}</p>
-  <div class="ctas">
-    <a href="/" class="btn primary">Retour à l’accueil <span aria-hidden="true">→</span></a>
-    <slot />
+<section class="page notice">
+  <div class="text">
+    <p class="label"><span class="n">{code}</span></p>
+    <h1>{title}</h1>
+    <p class="body">{text}</p>
+    <div class="ctas">
+      <a href="/" class="btn solid">Retour à l’accueil <span aria-hidden="true">→</span></a>
+      <slot />
+    </div>
   </div>
+  <pre aria-hidden="true">{art}</pre>
 </section>
 
 <style>
   .notice {
-    min-height: 100vh;
-    min-height: 100svh;
-    display: flex;
-    flex-direction: column;
+    min-height: calc(100svh - 60px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: center;
-    gap: 18px;
-    padding-top: 110px;
-    padding-bottom: 60px;
-    text-align: center;
-  }
-  pre {
-    margin: 0 0 8px;
-    font-family: var(--mono);
-    font-size: 12px;
-    line-height: 12px;
-    color: var(--accent);
-  }
-  .code {
-    font-size: 13px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--accent);
-  }
-  h1 {
-    font-size: clamp(40px, 6vw, 72px);
-    letter-spacing: -0.045em;
+    gap: 48px;
   }
   .text {
-    max-width: 520px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  h1 {
+    font-size: clamp(40px, 6vw, 88px);
+    letter-spacing: -0.055em;
+    line-height: 0.95;
+  }
+  .body {
+    max-width: 44ch;
     font-size: 19px;
     color: var(--fg-2);
   }
   .ctas {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
     gap: 12px;
-    margin-top: 10px;
+    margin-top: 8px;
+  }
+  pre {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 8px;
+    line-height: 8px;
+    color: var(--accent);
+  }
+  @media (max-width: 860px) {
+    .notice {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    pre {
+      display: none;
+    }
   }
 </style>

@@ -5,12 +5,12 @@ import { buildAtlas, makeMaterials } from './shaders';
 const MONO = '"Geist Mono Variable", ui-monospace, monospace';
 const SANS = '"Geist Variable", system-ui, sans-serif';
 
-type Place = { x: number; y: number; scale: number; opacity: number };
 type Override = { from: Cloud; fromCfg: ShapeConfig; to: ShapeId; start: number; dur: number };
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const damp = (a: number, b: number, rate: number, dt: number) => lerp(a, b, 1 - Math.exp(-rate * dt));
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const lerpAngle = (a: number, b: number, t: number) => a + wrap(b - a) * t;
 const hexToVec = (h: string) => {
@@ -24,9 +24,9 @@ const yieldTask = () => new Promise<void>((r) => setTimeout(r, 0));
 export type Stage = { setHeroShape(id: ShapeId): void; destroy(): void };
 
 /**
- * Mounts the ASCII stage on a fixed, full-screen canvas.
- * Each `[data-chapter]` element of the page names a shape (`data-shape`) and holds a `[data-stage-slot]` where the shape
- * should sit. Scrolling from one chapter to the next morphs one shape into the next and glides it to its new slot.
+ * Mounts the ASCII stage on a canvas that lives in its own panel (it never sits under text).
+ * Each `[data-chapter]` element of the page names a shape (`data-shape`); scrolling from one chapter to the next
+ * morphs one shape into the next. Hovering the object tilts it toward the cursor; the light follows the cursor.
  */
 export async function mountStage(canvas: HTMLCanvasElement, accent: string): Promise<Stage | null> {
   let renderer: THREE.WebGLRenderer;
@@ -37,9 +37,9 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
   }
 
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const narrow = matchMedia('(max-width: 899px)');
-  const finePointer = matchMedia('(pointer: fine)').matches;
-  const N = narrow.matches ? 9000 : 18000;
+  const small = matchMedia('(max-width: 1023px)').matches;
+  // fine characters need many particles: every visible cell of the surface must get at least one
+  const N = small ? 24000 : 56000;
 
   await Promise.all([document.fonts.load(`500 64px ${MONO}`), document.fonts.load(`700 64px ${SANS}`)]).catch(() => {});
   await yieldTask();
@@ -77,17 +77,14 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
     uBurst: { value: reduce ? 0 : 1 },
     uTime: { value: 0 },
     uDpr: { value: 1 },
-    uPush: { value: 0 },
     uRes: { value: new THREE.Vector2(1, 1) },
-    uCell: { value: new THREE.Vector2(8.4, 14) },
-    uOffset: { value: new THREE.Vector2() },
-    uMouse: { value: new THREE.Vector2(-9999, -9999) },
+    uCell: { value: new THREE.Vector2(4.8, 8) },
     uLight: { value: new THREE.Vector3(-0.4, 0.5, 1).normalize() },
     uAtlas: { value: buildAtlas(MONO) },
     uColor: { value: hexToVec(accent) },
     uAspect: { value: 0.6 },
     uOpacity: { value: 1 },
-    uRelief: { value: 0.4 },
+    uRelief: { value: 0 },
   };
   const { depth, color } = makeMaterials(uniforms);
   const depthPts = new THREE.Points(geo, depth);
@@ -99,7 +96,19 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
   await yieldTask();
 
   const shape = (id: ShapeId) => getShape(id, N, SANS);
-  // the first shapes, one task each; the others are prepared later, while the browser is idle
+  let pairKey = '';
+  const setPair = (a: Cloud, b: Cloud) => {
+    const key = `${a.id}|${b.id}`;
+    if (key === pairKey) return;
+    pairKey = key;
+    (aPosA.array as Float32Array).set(a.pos);
+    (aNorA.array as Float32Array).set(a.nor);
+    (aPosB.array as Float32Array).set(b.pos);
+    (aNorB.array as Float32Array).set(b.nor);
+    for (const x of [aPosA, aNorA, aPosB, aNorB]) x.needsUpdate = true;
+  };
+
+  // the first shapes, one task each; the others are prepared while the browser is idle
   const intro = reduce ? null : dustCloud(N);
   await yieldTask();
   shape(shapes[0]);
@@ -115,160 +124,131 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
     idle(prepareNext);
   };
   setTimeout(() => idle(prepareNext), 2500);
-  let pairKey = '';
-  const setPair = (a: Cloud, b: Cloud) => {
-    const key = `${a.id}|${b.id}`;
-    if (key === pairKey) return;
-    pairKey = key;
-    (aPosA.array as Float32Array).set(a.pos);
-    (aNorA.array as Float32Array).set(a.nor);
-    (aPosB.array as Float32Array).set(b.pos);
-    (aNorB.array as Float32Array).set(b.nor);
-    for (const x of [aPosA, aNorA, aPosB, aNorB]) x.needsUpdate = true;
-  };
 
-  // ---------- layout ----------
-  let vw = 1, vh = 1, focal = 1;
+  // ---------- layout: the canvas fills its panel ----------
+  let W = 1, H = 1, focal = 1, scale = 1, radiusPx = 1;
   let tops: number[] = [];
-  let places: Place[] = [];
-
   const layout = () => {
-    vw = innerWidth;
-    vh = innerHeight;
+    const r = canvas.getBoundingClientRect();
+    W = Math.max(1, r.width);
+    H = Math.max(1, r.height);
     const dpr = Math.min(devicePixelRatio || 1, 2);
     renderer.setPixelRatio(dpr);
-    renderer.setSize(vw, vh, false);
-    camera.aspect = vw / vh;
+    renderer.setSize(W, H, false);
+    camera.aspect = W / H;
     camera.updateProjectionMatrix();
-    focal = vh / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const cellH = narrow.matches ? 11 : vw < 1280 ? 12 : 14;
+    focal = H / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    radiusPx = Math.min(W, H) * 0.4;
+    scale = (radiusPx * camera.position.z) / focal;
+    const cellH = small ? 6 : 8;
     uniforms.uCell.value.set(cellH * 0.6, cellH);
-    uniforms.uRes.value.set(vw, vh);
+    uniforms.uRes.value.set(W, H);
     uniforms.uDpr.value = dpr;
     tops = chapters.map((c) => c.getBoundingClientRect().top + scrollY);
-    places = chapters.map((c) => {
-      const slot = c.querySelector<HTMLElement>('[data-stage-slot]');
-      const r = slot?.getBoundingClientRect();
-      if (narrow.matches || !r || r.width < 10) {
-        const px = Math.min(vw * 0.82, vh * 0.48);
-        return { x: 0, y: 0.18, scale: (px / 2) * camera.position.z / focal, opacity: 0.26 };
-      }
-      const px = Math.min(r.width * 0.86, vh * 0.66);
-      const cx = r.left + r.width / 2;
-      return { x: (cx / vw) * 2 - 1, y: 0, scale: (px / 2) * camera.position.z / focal, opacity: 1 };
-    });
   };
   layout();
-  addEventListener('resize', layout);
-  const ro = new ResizeObserver(() => layout());
+  const ro = new ResizeObserver(layout);
+  ro.observe(canvas);
   ro.observe(document.body);
 
   /** Scroll -> a continuous chapter position: 2.4 means 40 % of the way from chapter 2's shape to chapter 3's. */
   const chapterPosition = () => {
+    const vh = innerHeight;
     let p = 0;
     for (let j = 0; j < chapters.length - 1; j++) {
-      const s = tops[j + 1] - 0.9 * vh;
-      const e = tops[j + 1] - 0.3 * vh;
+      const s = tops[j + 1] - 0.85 * vh;
+      const e = tops[j + 1] - 0.25 * vh;
       if (scrollY >= s) p = j + clamp((scrollY - s) / (e - s));
     }
     return p;
   };
 
-  // ---------- input ----------
-  const mouse = { x: -0.45, y: 0.5, tx: -0.45, ty: 0.5, px: -9999, py: -9999, inside: false };
+  // ---------- pointer: hovering the object tilts it, the light follows ----------
+  const finePointer = matchMedia('(pointer: fine)').matches;
+  const pointer = { x: 0, y: 0, over: 0, has: false };
+  const tilt = { yaw: 0, pitch: 0, lx: -0.45, ly: 0.5 };
   const onMove = (e: PointerEvent) => {
     if (e.pointerType !== 'mouse') return;
-    mouse.tx = (e.clientX / vw) * 2 - 1;
-    mouse.ty = -((e.clientY / vh) * 2 - 1);
-    mouse.px = e.clientX;
-    mouse.py = vh - e.clientY;
-    mouse.inside = true;
+    const r = canvas.getBoundingClientRect();
+    pointer.x = (e.clientX - (r.left + r.width / 2)) / radiusPx;
+    pointer.y = (e.clientY - (r.top + r.height / 2)) / radiusPx;
+    pointer.has = true;
   };
-  const onLeave = () => {
-    mouse.tx = -0.45;
-    mouse.ty = 0.5;
-    mouse.inside = false;
-  };
+  const onLeave = () => (pointer.has = false);
   addEventListener('pointermove', onMove, { passive: true });
   document.documentElement.addEventListener('pointerleave', onLeave);
 
   // ---------- animation state ----------
   let P = chapterPosition();
-  let override: Override | null = !intro
-    ? null
-    : { from: intro, fromCfg: { label: '', tilt: 0.3, spin: 'full', yaw: 0, relief: 0.3 }, to: shapes[0], start: performance.now(), dur: 2200 };
+  let override: Override | null = intro
+    ? { from: intro, fromCfg: { label: '', tilt: 0.3, spin: 'full', yaw: 0, relief: 0 }, to: shapes[0], start: performance.now(), dur: 2000 }
+    : null;
   let spin = 0;
-  let pushAmt = 0;
   let last = performance.now();
   let raf = 0;
   let readyFlag = false;
   const rot = new THREE.Matrix4();
   const euler = new THREE.Euler(0, 0, 0, 'XYZ');
-
-  const yawOf = (cfg: ShapeConfig, t: number) => (cfg.spin === 'full' ? wrap(spin) : cfg.yaw + (reduce ? 0 : Math.sin(t * 0.55) * 0.42));
+  const yawOf = (cfg: ShapeConfig, t: number) => (cfg.spin === 'full' ? wrap(spin) : cfg.yaw + (reduce ? 0 : Math.sin(t * 0.5) * 0.3));
 
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
     const time = now / 1000;
-    if (!reduce) spin += dt * 0.5;
 
-    P = lerp(P, chapterPosition(), 1 - Math.exp(-dt * 7));
+    // while the cursor is over the object it slows down, so it can be examined
+    const dist = Math.hypot(pointer.x, pointer.y);
+    pointer.over = damp(pointer.over, pointer.has && finePointer && dist < 1.25 ? 1 : 0, 6, dt);
+    if (!reduce) spin += dt * 0.45 * (1 - 0.8 * pointer.over);
+
+    P = damp(P, chapterPosition(), 7, dt);
     if (override && P > 0.35) {
       shapes[0] = override.to;
       override = null;
     }
 
-    let a: Cloud, b: Cloud, cfgA: ShapeConfig, cfgB: ShapeConfig, t: number, place: Place;
+    let a: Cloud, b: Cloud, cfgA: ShapeConfig, cfgB: ShapeConfig, t: number;
     if (override) {
       t = clamp((now - override.start) / override.dur);
       a = override.from;
       b = shape(override.to);
       cfgA = override.fromCfg;
       cfgB = SHAPES[override.to];
-      place = places[0];
       if (t >= 1) override = null;
     } else {
       const j = Math.min(Math.floor(P), chapters.length - 2);
-      t = j < 0 ? 0 : clamp(P - j);
       const ja = Math.max(j, 0);
       const jb = Math.min(ja + 1, chapters.length - 1);
+      t = clamp(P - ja);
       a = shape(shapes[ja]);
       b = shape(shapes[jb]);
       cfgA = SHAPES[shapes[ja]];
       cfgB = SHAPES[shapes[jb]];
-      const k = smooth(t);
-      const pa = places[ja], pb = places[jb];
-      place = { x: lerp(pa.x, pb.x, k), y: lerp(pa.y, pb.y, k), scale: lerp(pa.scale, pb.scale, k), opacity: lerp(pa.opacity, pb.opacity, k) };
     }
     setPair(a, b);
-
     const k = smooth(t);
-    mouse.x = lerp(mouse.x, mouse.tx, 1 - Math.exp(-dt * 5));
-    mouse.y = lerp(mouse.y, mouse.ty, 1 - Math.exp(-dt * 5));
-    pushAmt = lerp(pushAmt, mouse.inside && finePointer && !reduce ? 1 : 0, 1 - Math.exp(-dt * 6));
 
-    euler.set(
-      lerp(cfgA.tilt, cfgB.tilt, k) - mouse.y * 0.18,
-      lerpAngle(yawOf(cfgA, time), yawOf(cfgB, time), k) + mouse.x * 0.3,
-      0,
-    );
+    // tilt: the side under the cursor is pressed away, like a card under a finger
+    const px = clamp(pointer.x, -1.2, 1.2), py = clamp(pointer.y, -1.2, 1.2);
+    tilt.yaw = damp(tilt.yaw, px * 0.55 * pointer.over, 5, dt);
+    tilt.pitch = damp(tilt.pitch, py * 0.45 * pointer.over, 5, dt);
+    tilt.lx = damp(tilt.lx, pointer.has ? clamp(pointer.x, -1.6, 1.6) : -0.45, 4, dt);
+    tilt.ly = damp(tilt.ly, pointer.has ? clamp(-pointer.y, -1.6, 1.6) : 0.5, 4, dt);
+
+    euler.set(lerp(cfgA.tilt, cfgB.tilt, k) + tilt.pitch, lerpAngle(yawOf(cfgA, time), yawOf(cfgB, time), k) + tilt.yaw, 0);
     uniforms.uRot.value.setFromMatrix4(rot.makeRotationFromEuler(euler));
     uniforms.uMix.value = t;
-    uniforms.uScale.value = place.scale;
-    uniforms.uOffset.value.set(place.x, place.y);
-    uniforms.uOpacity.value = place.opacity * (1 - 0.3 * Math.sin(Math.PI * k));
+    uniforms.uScale.value = scale;
+    uniforms.uOpacity.value = 1 - 0.25 * Math.sin(Math.PI * k);
     uniforms.uRelief.value = lerp(cfgA.relief, cfgB.relief, k);
     uniforms.uTime.value = time;
-    uniforms.uPush.value = pushAmt;
-    uniforms.uMouse.value.set(mouse.px, mouse.py);
-    uniforms.uLight.value.set(mouse.x * 1.3, mouse.y * 1.3, 1).normalize();
+    uniforms.uLight.value.set(tilt.lx, tilt.ly, 1).normalize();
 
     renderer.render(scene, camera);
     if (import.meta.env.DEV) {
       const dbg = ((window as unknown as { __stage?: Record<string, unknown> }).__stage ??= {});
-      Object.assign(dbg, { P, t, pair: pairKey, override: !!override, ms: performance.now() - now });
+      Object.assign(dbg, { P, t, pair: pairKey, over: pointer.over, ms: performance.now() - now });
     }
     if (!readyFlag) {
       readyFlag = true;
@@ -298,15 +278,14 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
     setHeroShape(id) {
       if (id === shapes[0] && !override) return;
       if (P < 0.35 && !reduce) {
-        const current = override ? shape(override.to) : shape(shapes[0]);
-        const currentCfg = override ? SHAPES[override.to] : SHAPES[shapes[0]];
-        override = { from: current, fromCfg: currentCfg, to: id, start: performance.now(), dur: 1500 };
+        const from = override ? shape(override.to) : shape(shapes[0]);
+        const fromCfg = override ? SHAPES[override.to] : SHAPES[shapes[0]];
+        override = { from, fromCfg, to: id, start: performance.now(), dur: 1400 };
       }
       shapes[0] = id;
     },
     destroy() {
       stop();
-      removeEventListener('resize', layout);
       removeEventListener('pointermove', onMove);
       document.removeEventListener('visibilitychange', onVisibility);
       ro.disconnect();

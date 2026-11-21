@@ -157,15 +157,19 @@ function finish(id: string, pos: Float32Array, nor: Float32Array): Cloud {
     pos[i * 3 + 2] -= mid.z;
     r = Math.max(r, Math.hypot(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]));
   }
-  const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => pos[a * 3 + 1] - pos[b * 3 + 1]);
+  // sort by height with a native numeric sort: each key packs the quantised height and the index (n < 65536)
+  const keys = new Float64Array(n);
+  for (let i = 0; i < n; i++) keys[i] = Math.round((pos[i * 3 + 1] / r + 2) * 1e5) * 65536 + i;
+  keys.sort();
   const P = new Float32Array(n * 3);
   const N = new Float32Array(n * 3);
-  order.forEach((src, dst) => {
+  for (let dst = 0; dst < n; dst++) {
+    const src = keys[dst] % 65536;
     for (let k = 0; k < 3; k++) {
       P[dst * 3 + k] = pos[src * 3 + k] / r;
       N[dst * 3 + k] = nor[src * 3 + k];
     }
-  });
+  }
   return { id, pos: P, nor: N };
 }
 
@@ -177,8 +181,12 @@ function sampleGeometry(id: string, g: THREE.BufferGeometry, n: number): Cloud {
   const q = new THREE.Vector3();
   for (let i = 0; i < n; i++) {
     sampler.sample(p, q);
-    pos.set([p.x, p.y, p.z], i * 3);
-    nor.set([q.x, q.y, q.z], i * 3);
+    pos[i * 3] = p.x;
+    pos[i * 3 + 1] = p.y;
+    pos[i * 3 + 2] = p.z;
+    nor[i * 3] = q.x;
+    nor[i * 3 + 1] = q.y;
+    nor[i * 3 + 2] = q.z;
   }
   g.dispose();
   return finish(id, pos, nor);
@@ -189,19 +197,19 @@ function sampleGeometry(id: string, g: THREE.BufferGeometry, n: number): Cloud {
  * Front faces, back face and the walls between height levels are sampled separately.
  */
 function sampleTypeScript(n: number, font: string): Cloud {
-  const S = 160;
+  const S = 260;
   const cv = document.createElement('canvas');
   cv.width = cv.height = S;
   const g = cv.getContext('2d', { willReadFrequently: true })!;
   g.fillStyle = 'rgb(128,0,0)';
   g.beginPath();
-  g.roundRect(6, 6, S - 12, S - 12, 14);
+  g.roundRect(S * 0.04, S * 0.04, S * 0.92, S * 0.92, S * 0.09);
   g.fill();
   g.fillStyle = 'rgb(255,0,0)';
   g.font = `700 ${S * 0.42}px ${font}`;
   g.textAlign = 'right';
   g.textBaseline = 'alphabetic';
-  g.fillText('TS', S - 16, S - 20);
+  g.fillText('TS', S * 0.9, S * 0.86);
   const data = g.getImageData(0, 0, S, S).data;
   const BASE = 0.32;
   const TOP = 0.62;
@@ -255,11 +263,16 @@ function sampleTypeScript(n: number, font: string): Cloud {
 export function dustCloud(n: number): Cloud {
   const pos = new Float32Array(n * 3);
   const nor = new Float32Array(n * 3);
+  const v = new THREE.Vector3();
   for (let i = 0; i < n; i++) {
-    const v = new THREE.Vector3().randomDirection();
-    nor.set([v.x, v.y, v.z], i * 3);
-    v.multiplyScalar(1.4 + Math.random() * 1.6);
-    pos.set([v.x, v.y, v.z], i * 3);
+    v.randomDirection();
+    nor[i * 3] = v.x;
+    nor[i * 3 + 1] = v.y;
+    nor[i * 3 + 2] = v.z;
+    const d = 1.4 + Math.random() * 1.6;
+    pos[i * 3] = v.x * d;
+    pos[i * 3 + 1] = v.y * d;
+    pos[i * 3 + 2] = v.z * d;
   }
   const c = finish('dust', pos, nor);
   for (let i = 0; i < c.pos.length; i++) c.pos[i] *= 2.4;

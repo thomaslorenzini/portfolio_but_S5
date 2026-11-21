@@ -2,205 +2,176 @@
 import { NAV } from '../data/site';
 
 const path = Astro.url.pathname;
+const current = (id: string) => path.startsWith(`/${id}`) || (id === 'projets' && path.startsWith('/projets'));
 ---
 
-<header class="nav-shell">
-  <nav class="nav" aria-label="Navigation principale">
-    <a href="/" class="brand">TL<span class="accent" aria-hidden="true">_</span><span class="sr-only"> — accueil, Thomas Lorenzini</span></a>
+<header class="bar">
+  <a href="/" class="name">Thomas Lorenzini<span class="sr-only"> — accueil</span></a>
 
-    <ul class="links">
+  <nav aria-label="Navigation principale" class="nav">
+    <ul>
       {
         NAV.map((item) => (
           <li>
-            <a
-              href={item.href}
-              data-nav={item.id}
-              aria-current={path.startsWith(`/${item.id}`) ? 'page' : undefined}
-            >
+            <a href={item.href} data-nav={item.id} aria-current={current(item.id) ? 'page' : undefined}>
               {item.label}
             </a>
           </li>
         ))
       }
     </ul>
-
-    <a href="/cv" class="btn small cv" aria-current={path === '/cv' ? 'page' : undefined}>CV<span class="sr-only"> (version web et PDF)</span></a>
-
-    <details class="mobile">
-      <summary aria-label="Ouvrir le menu">
-        <span class="bars" aria-hidden="true"><i></i><i></i></span>
-        Menu
-      </summary>
-      <ul>
-        {
-          NAV.map((item) => (
-            <li>
-              <a href={item.href}>{item.label}</a>
-            </li>
-          ))
-        }
-        <li><a href="/cv">CV</a></li>
-      </ul>
-    </details>
   </nav>
+
+  <a href="/cv" class="cv mono" aria-current={path === '/cv' ? 'page' : undefined}>CV</a>
+
+  <details class="menu">
+    <summary class="mono">Menu</summary>
+    <ul>
+      {
+        NAV.map((item, i) => (
+          <li>
+            <a href={item.href}>
+              <span class="mono">{String(i + 1).padStart(2, '0')}</span>
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+      <li>
+        <a href="/cv"><span class="mono">{String(NAV.length + 1).padStart(2, '0')}</span>CV</a>
+      </li>
+    </ul>
+  </details>
 </header>
 
 <style>
-  .nav-shell {
+  .bar {
     position: fixed;
-    inset: 16px 0 auto;
+    inset: 0 0 auto;
     z-index: 50;
-    display: flex;
-    justify-content: center;
-    padding-inline: 12px;
-    pointer-events: none;
-  }
-  .nav {
-    pointer-events: auto;
-    position: relative;
+    height: var(--bar);
     display: flex;
     align-items: center;
-    gap: 22px;
-    padding: 6px 6px 6px 20px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: rgba(18, 17, 16, 0.72);
-    backdrop-filter: blur(14px) saturate(1.4);
-    -webkit-backdrop-filter: blur(14px) saturate(1.4);
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+    gap: 32px;
+    padding: 0 var(--pad);
+    background: var(--bg);
+    border-bottom: 1px solid var(--rule);
   }
-  .brand {
-    font-family: var(--mono);
+  .name {
+    font-size: 15px;
     font-weight: 600;
-    font-size: 14px;
-    letter-spacing: 0.04em;
-    padding: 10px 0;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
   }
-  .links {
+  .nav {
+    margin-left: auto;
+  }
+  .nav ul {
     display: flex;
     gap: 4px;
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  .links a {
+  .nav a {
     position: relative;
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    height: var(--bar);
     padding: 0 12px;
-    border-radius: 999px;
     font-size: 14px;
-    color: var(--fg-2);
-    transition:
-      color 0.2s,
-      background 0.2s;
+    color: var(--muted);
+    transition: color 0.15s;
   }
-  .links a:hover {
-    color: var(--fg);
-    background: rgba(237, 234, 227, 0.06);
-  }
-  .links a[aria-current],
-  .links a.active {
+  .nav a:hover,
+  .nav a[aria-current],
+  .nav a.active {
     color: var(--fg);
   }
-  .links a.active::after,
-  .links a[aria-current]::after {
+  /* the current section is marked by a line on the bottom rule */
+  .nav a[aria-current]::after,
+  .nav a.active::after {
     content: '';
     position: absolute;
-    left: 50%;
-    bottom: 6px;
-    width: 4px;
-    height: 4px;
-    margin-left: -2px;
-    border-radius: 50%;
+    left: 12px;
+    right: 12px;
+    bottom: -1px;
+    height: 1px;
     background: var(--accent);
   }
   .cv {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--on-accent);
-    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 14px;
+    border: 1px solid var(--fg);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    transition: background 0.15s, color 0.15s;
   }
-  .cv:hover {
+  .cv:hover,
+  .cv[aria-current] {
     background: var(--fg);
-    border-color: var(--fg);
     color: var(--bg);
   }
 
-  .mobile {
+  .menu {
     display: none;
   }
-  .mobile summary {
-    display: flex;
+  .menu summary {
+    display: inline-flex;
     align-items: center;
-    gap: 10px;
-    min-height: 44px;
-    padding: 0 16px;
-    border-radius: 999px;
-    border: 1px solid var(--line-2);
-    font-size: 14px;
+    height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--rule-strong);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     cursor: pointer;
     list-style: none;
   }
-  .mobile summary::-webkit-details-marker {
+  .menu summary::-webkit-details-marker {
     display: none;
   }
-  .bars {
-    display: grid;
-    gap: 4px;
+  .menu[open] summary {
+    background: var(--fg);
+    color: var(--bg);
   }
-  .bars i {
-    display: block;
-    width: 14px;
-    height: 1.5px;
-    background: currentColor;
-    transition: transform 0.25s var(--ease);
-  }
-  .mobile[open] .bars i:first-child {
-    transform: translateY(2.75px) rotate(45deg);
-  }
-  .mobile[open] .bars i:last-child {
-    transform: translateY(-2.75px) rotate(-45deg);
-  }
-  .mobile ul {
-    position: absolute;
-    top: calc(100% + 10px);
-    right: 0;
+  .menu ul {
+    position: fixed;
+    top: var(--bar);
     left: 0;
-    display: grid;
+    right: 0;
     margin: 0;
-    padding: 8px;
+    padding: 0 var(--pad) 16px;
     list-style: none;
-    border: 1px solid var(--line);
-    border-radius: 20px;
-    background: rgba(18, 17, 16, 0.96);
-    backdrop-filter: blur(14px);
+    background: var(--bg);
+    border-bottom: 1px solid var(--rule);
   }
-  .mobile ul a {
+  .menu li + li {
+    border-top: 1px solid var(--rule);
+  }
+  .menu ul a {
     display: flex;
     align-items: center;
-    min-height: 48px;
-    padding: 0 16px;
-    border-radius: 12px;
-    font-size: 17px;
+    gap: 16px;
+    min-height: 56px;
+    font-size: 20px;
+    letter-spacing: -0.02em;
   }
-  .mobile ul a:hover {
-    background: rgba(237, 234, 227, 0.06);
+  .menu ul a .mono {
+    font-size: 12px;
+    color: var(--accent);
   }
 
-  @media (max-width: 960px) {
-    .links,
+  @media (max-width: 1023px) {
+    .nav,
     .cv {
       display: none;
     }
-    .mobile {
+    .menu {
       display: block;
-    }
-    .nav {
-      gap: 16px;
-      width: min(100%, 420px);
-      justify-content: space-between;
+      margin-left: auto;
     }
   }
 </style>
