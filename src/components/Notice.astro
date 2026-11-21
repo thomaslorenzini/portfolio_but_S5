@@ -1,0 +1,67 @@
+---
+/** A short full-screen message (404, form confirmation…) with a static ASCII donut. */
+import { asciiDonut } from '../lib/ascii-donut';
+
+interface Props {
+  code: string;
+  title: string;
+  text: string;
+}
+const { code, title, text } = Astro.props;
+const art = asciiDonut(48, 24, 1.2, 2.1);
+---
+
+<section class="wrap notice">
+  <pre aria-hidden="true">{art}</pre>
+  <p class="code mono">{code}</p>
+  <h1>{title}</h1>
+  <p class="text">{text}</p>
+  <div class="ctas">
+    <a href="/" class="btn primary">Retour à l’accueil <span aria-hidden="true">→</span></a>
+    <slot />
+  </div>
+</section>
+
+<style>
+  .notice {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding-top: 110px;
+    padding-bottom: 60px;
+    text-align: center;
+  }
+  pre {
+    margin: 0 0 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 12px;
+    color: var(--accent);
+  }
+  .code {
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  h1 {
+    font-size: clamp(40px, 6vw, 72px);
+    letter-spacing: -0.045em;
+  }
+  .text {
+    max-width: 520px;
+    font-size: 19px;
+    color: var(--fg-2);
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 10px;
+  }
+</style>

@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../data/site';
+---
+
+<Base title="Mentions légales" description="Mentions légales et données personnelles du portfolio de Thomas Lorenzini.">
+  <article class="wrap legal">
+    <h1>Mentions légales</h1>
+    <div class="prose">
+      <h2>Éditeur</h2>
+      <p>
+        Ce site est édité par {SITE.name}, à titre personnel.<br />
+        Contact : <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      </p>
+
+      <h2>Hébergement</h2>
+      <p>Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis — vercel.com</p>
+
+      <h2 id="donnees">Données personnelles</h2>
+      <p>
+        Le formulaire de contact transmet votre nom, votre email et votre message par email à {SITE.name}, via le service d’envoi Resend.
+        Ces données servent <strong>uniquement à vous répondre</strong>. Elles ne sont pas enregistrées dans une base de données de ce
+        site, ni revendues, ni utilisées à des fins commerciales.
+      </p>
+      <p>
+        Conformément au RGPD, vous pouvez demander l’accès, la rectification ou la suppression des messages que vous avez envoyés en
+        écrivant à <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+      </p>
+
+      <h2>Cookies</h2>
+      <p>Ce site ne dépose aucun cookie et n’utilise aucun outil de mesure d’audience.</p>
+
+      <h2>Crédits</h2>
+      <p>
+        Conception et développement : {SITE.name}. Polices Geist et Geist Mono (Vercel, licence SIL OFL) et Instrument Serif (licence SIL
+        OFL). Rendu 3D : Three.js (licence MIT).
+      </p>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .legal {
+    max-width: 780px;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    padding-top: 140px;
+    padding-bottom: 100px;
+  }
+  h1 {
+    font-size: clamp(44px, 6vw, 72px);
+    letter-spacing: -0.045em;
+  }
+</style>

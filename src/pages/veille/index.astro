@@ -1,0 +1,182 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Kicker from '../../components/Kicker.astro';
+
+const posts = (await getCollection('veille', ({ data }) => import.meta.env.DEV || !data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+const fmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+
+/** TODO : les sources que tu suis réellement (sites, newsletters, chaînes, podcasts…). */
+const SOURCES = [
+  { name: '[SOURCE 1]', what: '[ce que tu y trouves]' },
+  { name: '[SOURCE 2]', what: '[ce que tu y trouves]' },
+  { name: '[SOURCE 3]', what: '[ce que tu y trouves]' },
+];
+---
+
+<Base title="Veille technologique" description="La veille technologique de Thomas Lorenzini : ce qu’il lit, teste et retient sur le développement web.">
+  <div class="wrap page">
+    <header class="head">
+      <Kicker num="—" text="Veille technologique" />
+      <h1>Ce que je lis, teste <span class="serif accent">et retiens.</span></h1>
+      <p class="intro">
+        Le web change vite. Je garde une trace de ce qui m’a appris quelque chose : une technologie testée sur un projet, un article qui
+        m’a fait changer d’avis, un outil qui m’a fait gagner du temps.
+      </p>
+    </header>
+
+    <section aria-labelledby="sources-title" class="block">
+      <h2 id="sources-title" class="mono label">Mes sources</h2>
+      <ul class="sources">
+        {
+          SOURCES.map((s) => (
+            <li>
+              <strong>{s.name}</strong>
+              <span>{s.what}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section aria-labelledby="posts-title" class="block">
+      <h2 id="posts-title" class="mono label">Articles</h2>
+      {
+        posts.length ? (
+          <ul class="posts">
+            {posts.map((post) => (
+              <li class="reveal">
+                <a href={`/veille/${post.id}`}>
+                  <time class="mono" datetime={post.data.date.toISOString()}>
+                    {fmt.format(post.data.date)}
+                  </time>
+                  <span class="title">
+                    {post.data.title}
+                    {post.data.draft && <span class="draft mono"> brouillon</span>}
+                  </span>
+                  <span class="sum">{post.data.summary}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="empty">Premier article en cours d’écriture.</p>
+        )
+      }
+    </section>
+  </div>
+</Base>
+
+<style>
+  .page {
+    display: flex;
+    flex-direction: column;
+    gap: 64px;
+    padding-top: 140px;
+    padding-bottom: 100px;
+  }
+  .head {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    max-width: 860px;
+  }
+  h1 {
+    font-size: clamp(48px, 7vw, 96px);
+    letter-spacing: -0.045em;
+  }
+  .intro {
+    font-size: 20px;
+    color: var(--fg-2);
+    max-width: 680px;
+  }
+  .block {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .label {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .sources {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sources li {
+    display: grid;
+    gap: 6px;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-2);
+  }
+  .sources span {
+    font-size: 15px;
+    color: var(--muted);
+  }
+  .posts {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+  .posts a {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 4px 24px;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--line);
+    transition: padding 0.3s var(--ease);
+  }
+  .posts a:hover {
+    padding-left: 12px;
+  }
+  .posts a:hover .title {
+    color: var(--accent);
+  }
+  time {
+    font-size: 13px;
+    color: var(--dim);
+    padding-top: 6px;
+  }
+  .title {
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    transition: color 0.2s;
+  }
+  .sum {
+    grid-column: 2;
+    color: var(--muted);
+  }
+  .draft {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  .empty {
+    color: var(--muted);
+  }
+  @media (max-width: 899px) {
+    .sources {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .posts a {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .sum {
+      grid-column: 1;
+    }
+  }
+</style>

@@ -1,0 +1,834 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Kicker from '../components/Kicker.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { SITE, SKILLS, SOFT_SKILLS, TIMELINE } from '../data/site';
+import { HERO_CHOICES, SHAPES } from '../scripts/stage/shapes';
+import { asciiDonut } from '../lib/ascii-donut';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const poster = asciiDonut(64, 40);
+---
+
+<Base>
+  <canvas id="stage" class="stage" aria-hidden="true"></canvas>
+
+  <!-- ============ HERO ============ -->
+  <section id="top" class="chapter hero" data-chapter data-shape="donut" data-side="right" aria-labelledby="hero-title">
+    <div class="wrap grid">
+      <div class="content">
+        <p class="status mono"><span class="dot live" aria-hidden="true"></span> Recherche un stage de S6 — {SITE.internshipPeriod}</p>
+        <h1 id="hero-title">Thomas<br /><span class="serif accent">Lorenzini</span></h1>
+        <p class="lead">
+          Développeur web fullstack, étudiant en 3<sup>e</sup> année de BUT Informatique. Je conçois des sites et des applications web,{' '}
+          <strong>de l’interface jusqu’à la base de données</strong>.
+        </p>
+        <div class="ctas">
+          <a href="#projets" class="btn primary" data-magnetic>Voir mes projets <span class="arrow" aria-hidden="true">→</span></a>
+          <a href="/cv.pdf" class="btn" download="CV-Thomas-Lorenzini.pdf" data-magnetic>Télécharger mon CV <span class="mono pdf">PDF</span></a>
+        </div>
+        <ul class="facts mono">
+          <li>BUT Informatique · {SITE.school}</li>
+          <li>{SITE.location}</li>
+          <li>React · Node.js · PostgreSQL</li>
+        </ul>
+      </div>
+      <div class="slot" data-stage-slot>
+        <pre class="poster" aria-hidden="true">{poster}</pre>
+        <div class="picker" role="group" aria-label="Changer la forme 3D">
+          <span class="mono label" aria-hidden="true">forme</span>
+          {
+            HERO_CHOICES.map((id, i) => (
+              <button type="button" class="mono" data-shape-pick={id} aria-pressed={i === 0 ? 'true' : 'false'}>
+                {SHAPES[id].label}
+              </button>
+            ))
+          }
+        </div>
+        <p class="caption mono" aria-hidden="true">fig. 01 — rendu ASCII temps réel · la lumière suit le curseur</p>
+      </div>
+    </div>
+    <a href="#a-propos" class="scroll-hint mono">Défiler <span aria-hidden="true">↓</span></a>
+  </section>
+
+  <!-- ============ À PROPOS ============ -->
+  <section id="a-propos" class="chapter" data-chapter data-shape="mug" data-side="left" aria-labelledby="about-title">
+    <div class="wrap grid">
+      <div class="content">
+        <Kicker num="01" text="À propos" />
+        <h2 id="about-title">Moins de promesses, plus de <span class="serif accent">choses qui marchent.</span></h2>
+        <div class="text reveal">
+          <p>
+            Je m’appelle Thomas, j’ai 20 ans et je suis en 3<sup>e</sup> année de <strong>BUT Informatique</strong> à {SITE.school}. À côté
+            des cours, je code pour de vrais clients : le site d’une boutique de prêt-à-porter pendant mon stage de S4, un bot commandé
+            sur Fiverr.
+          </p>
+          <p>
+            Je peux reprendre dix fois une animation d’une demi-seconde. Tant qu’un détail cloche, je ne passe pas à la suite, que ce
+            soit un bouton ou une requête.
+          </p>
+          <p>
+            J’utilise l’IA tous les jours : elle prend ce qui est long et répétitif, je garde l’architecture et les décisions. Plus une
+            erreur coûterait cher, plus je vérifie de près. Pour rester à jour, je fais de la veille et j’en partage une partie sur{' '}
+            <a class="link" href="/veille">ma page Veille</a>.
+          </p>
+        </div>
+        <ul class="soft">
+          {
+            SOFT_SKILLS.map((s) => (
+              <li class="reveal">
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="slot" data-stage-slot>
+        <p class="caption mono" aria-hidden="true">fig. 02 — le carburant de tous les projets ci-dessous</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PROJETS ============ -->
+  <section id="projets" class="chapter" data-chapter data-shape="browser" data-side="right" aria-labelledby="projects-title">
+    <div class="wrap grid">
+      <div class="content">
+        <Kicker num="02" text="Projets" />
+        <h2 id="projects-title">Trois projets, <span class="serif accent">livrés.</span></h2>
+        <p class="intro reveal">
+          Un stage, un projet d’école en équipe, une mission freelance. Pour chacun : le contexte, ce que j’ai fait, et comment.
+        </p>
+        <div class="cards">
+          {projects.map((p, i) => <ProjectCard project={p} index={i} />)}
+        </div>
+      </div>
+      <div class="slot" data-stage-slot>
+        <p class="caption mono" aria-hidden="true">fig. 03 — une fenêtre, trois projets</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ COMPÉTENCES ============ -->
+  <section id="competences" class="chapter" data-chapter data-shape="typescript" data-side="left" aria-labelledby="skills-title">
+    <div class="wrap grid">
+      <div class="content">
+        <Kicker num="03" text="Compétences" />
+        <h2 id="skills-title">Ma <span class="serif accent">boîte à outils.</span></h2>
+        <p class="intro reveal">Ce que j’utilise au quotidien, et où je l’ai utilisé.</p>
+        <div class="skills">
+          {
+            SKILLS.map((g) => (
+              <section class="skill reveal" aria-label={g.group}>
+                <h3 class="mono">{g.group}</h3>
+                <ul class="chips">
+                  {g.items.map((s) => (
+                    <li>{s}</li>
+                  ))}
+                </ul>
+                <p class="seen mono">vu sur : {g.seen}</p>
+              </section>
+            ))
+          }
+        </div>
+      </div>
+      <div class="slot" data-stage-slot>
+        <p class="caption mono" aria-hidden="true">fig. 04 — TypeScript, partout où je peux</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PARCOURS ============ -->
+  <section id="parcours" class="chapter" data-chapter data-shape="cap" data-side="right" aria-labelledby="path-title">
+    <div class="wrap grid">
+      <div class="content">
+        <Kicker num="04" text="Parcours" />
+        <h2 id="path-title">Formation & <span class="serif accent">expériences.</span></h2>
+        <ol class="timeline">
+          {
+            TIMELINE.map((t) => (
+              <li class="reveal">
+                <p class="when mono">{t.when}</p>
+                <div>
+                  <h3>{t.href ? <a href={t.href}>{t.title} <span aria-hidden="true">↗</span></a> : t.title}</h3>
+                  <p class="place mono">{t.place}</p>
+                  <p class="desc">{t.text}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+        <a href="/veille" class="veille reveal">
+          <span class="mono label">Veille technologique</span>
+          <span class="big">Ce que je lis, teste et retiens <span class="arrow" aria-hidden="true">→</span></span>
+        </a>
+      </div>
+      <div class="slot" data-stage-slot>
+        <p class="caption mono" aria-hidden="true">fig. 05 — diplôme visé : 2027</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <section id="contact" class="chapter" data-chapter data-shape="envelope" data-side="left" aria-labelledby="contact-title">
+    <div class="wrap grid">
+      <div class="content">
+        <Kicker num="05" text="Contact" />
+        <h2 id="contact-title">Un stage, une question ? <span class="serif accent">Écrivez-moi.</span></h2>
+        <p class="intro">Je réponds à chaque message. Quelques lignes suffisent : qui vous êtes, et ce que vous proposez.</p>
+
+        <form class="form" method="post" action="/api/contact" data-contact-form>
+          <div class="row2">
+            <label>
+              <span>Nom</span>
+              <input name="name" type="text" autocomplete="name" required maxlength="100" />
+            </label>
+            <label>
+              <span>Email</span>
+              <input name="email" type="email" autocomplete="email" required maxlength="200" />
+            </label>
+          </div>
+          <label>
+            <span>Message</span>
+            <textarea name="message" rows="5" required minlength="10" maxlength="5000"></textarea>
+          </label>
+          <label class="hp" aria-hidden="true">
+            Ne pas remplir
+            <input name="website" type="text" tabindex="-1" autocomplete="off" />
+          </label>
+          <div class="send">
+            <button type="submit" class="btn primary" data-magnetic>Envoyer le message <span class="arrow" aria-hidden="true">→</span></button>
+            <p class="status-msg" role="status" aria-live="polite" data-form-status></p>
+          </div>
+          <p class="privacy">
+            Vos données servent uniquement à vous répondre : elles ne sont ni stockées sur ce site, ni partagées.{' '}
+            <a class="link" href="/mentions-legales#donnees">En savoir plus</a>
+          </p>
+        </form>
+
+        <ul class="direct">
+          <li>
+            <span class="mono label">Email</span>
+            <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+            <button type="button" class="copy mono" data-copy={SITE.email} hidden><span data-label>Copier</span></button>
+          </li>
+          <li>
+            <span class="mono label">GitHub</span>
+            <a href={SITE.github} target="_blank" rel="me noopener">{SITE.githubLabel}<span class="sr-only"> (nouvel onglet)</span></a>
+          </li>
+          {
+            SITE.linkedin && (
+              <li>
+                <span class="mono label">LinkedIn</span>
+                <a href={SITE.linkedin} target="_blank" rel="me noopener">
+                  Profil LinkedIn<span class="sr-only"> (nouvel onglet)</span>
+                </a>
+              </li>
+            )
+          }
+          <li>
+            <span class="mono label">CV</span>
+            <a href="/cv.pdf" download="CV-Thomas-Lorenzini.pdf">Télécharger le PDF</a>
+          </li>
+        </ul>
+      </div>
+      <div class="slot" data-stage-slot>
+        <p class="caption mono" aria-hidden="true">fig. 06 — à vous de l’ouvrir</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import type { Stage } from '../scripts/stage';
+  import type { ShapeId } from '../scripts/stage/shapes';
+
+  const root = document.documentElement;
+  const canvas = document.querySelector<HTMLCanvasElement>('#stage');
+  let stage: Stage | null = null;
+
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  const boot = async () => {
+    if (!canvas || conn?.saveData) return root.classList.add('stage-off');
+    try {
+      const { mountStage } = await import('../scripts/stage');
+      const accent = getComputedStyle(root).getPropertyValue('--accent').trim() || '#f2a03d';
+      stage = await mountStage(canvas, accent);
+    } catch (e) {
+      console.error(e);
+    }
+    if (!stage) root.classList.add('stage-off');
+  };
+  const idle = (cb: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(cb, { timeout: 1200 }) : setTimeout(cb, 200));
+  if (document.readyState === 'complete') idle(boot);
+  else addEventListener('load', () => idle(boot), { once: true });
+
+  // hero shape picker
+  const picks = [...document.querySelectorAll<HTMLButtonElement>('[data-shape-pick]')];
+  picks.forEach((btn) =>
+    btn.addEventListener('click', () => {
+      picks.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      stage?.setHeroShape(btn.dataset.shapePick as ShapeId);
+    }),
+  );
+
+  // highlight the current chapter in the floating menu
+  const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('[data-nav]')].map((a) => [a.dataset.nav, a]));
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) links.get(e.target.id)?.classList.toggle('active', e.isIntersecting);
+    },
+    { rootMargin: '-45% 0px -50% 0px' },
+  );
+  document.querySelectorAll('[data-chapter]').forEach((s) => io.observe(s));
+
+  // project cards: a soft light follows the cursor
+  document.querySelectorAll<HTMLElement>('.card').forEach((card) =>
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      card.style.setProperty('--my', `${e.clientY - r.top}px`);
+    }),
+  );
+
+  // contact form: send without leaving the page (the form also works without JavaScript)
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  const status = form?.querySelector<HTMLElement>('[data-form-status]');
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!status) return;
+    const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    btn.disabled = true;
+    status.dataset.state = 'pending';
+    status.textContent = 'Envoi en cours…';
+    try {
+      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) throw new Error(data.error || 'L’envoi a échoué.');
+      form.reset();
+      status.dataset.state = 'ok';
+      status.textContent = 'Message envoyé, merci ! Je vous réponds rapidement.';
+    } catch (err) {
+      status.dataset.state = 'error';
+      status.textContent = `${(err as Error).message} Vous pouvez aussi m’écrire directement par email.`;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+</script>
+
+<style>
+  .stage {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1.2s var(--ease);
+  }
+  :global(html.stage-ready) .stage {
+    opacity: 1;
+  }
+
+  .chapter {
+    position: relative;
+    z-index: 1;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: clamp(24px, 4vw, 64px);
+    align-items: center;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding-block: 140px 100px;
+  }
+  .chapter[data-side='left'] .content {
+    order: 2;
+  }
+  .content {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    min-width: 0;
+  }
+  .slot {
+    position: relative;
+    align-self: stretch;
+    min-height: 420px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .caption {
+    position: sticky;
+    top: calc(50vh + min(33vh, 260px));
+    margin-top: auto;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: var(--dim);
+    text-align: center;
+  }
+
+  h2 {
+    font-size: clamp(40px, 5.2vw, 72px);
+  }
+  .intro {
+    max-width: 560px;
+    font-size: 19px;
+    color: var(--fg-2);
+  }
+
+  /* hero */
+  .hero .grid {
+    padding-block: 120px 80px;
+  }
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  h1 {
+    font-size: clamp(64px, 9vw, 128px);
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+  }
+  h1 .serif {
+    letter-spacing: -0.02em;
+  }
+  .lead {
+    max-width: 540px;
+    font-size: clamp(18px, 1.6vw, 21px);
+    line-height: 1.55;
+    color: var(--fg-2);
+  }
+  .lead strong {
+    color: var(--fg);
+    font-weight: 600;
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .pdf {
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid currentColor;
+    opacity: 0.7;
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    margin: 0;
+    padding: 18px 0 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .poster {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 14px;
+    color: var(--accent);
+    white-space: pre;
+    overflow: hidden;
+    max-width: 100%;
+    transition: opacity 0.8s var(--ease);
+  }
+  :global(html.stage-ready) .poster {
+    opacity: 0;
+  }
+  .picker {
+    position: absolute;
+    bottom: 64px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 4px 4px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(18, 17, 16, 0.72);
+    backdrop-filter: blur(10px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.6s var(--ease) 0.8s;
+  }
+  :global(html.stage-ready) .picker {
+    opacity: 1;
+    visibility: visible;
+  }
+  .picker .label {
+    margin-right: 6px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+  .picker button {
+    min-height: 40px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--fg-2);
+    font-size: 13px;
+    cursor: pointer;
+    transition:
+      background 0.2s,
+      color 0.2s;
+  }
+  .picker button:hover {
+    color: var(--fg);
+  }
+  .picker button[aria-pressed='true'] {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .hero .caption {
+    position: absolute;
+    bottom: 24px;
+    margin: 0;
+  }
+  .scroll-hint {
+    position: absolute;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+  .scroll-hint span {
+    animation: nudge 1.8s var(--ease) infinite;
+  }
+  @keyframes nudge {
+    50% {
+      transform: translateY(4px);
+    }
+  }
+
+  /* about */
+  .text {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 600px;
+    font-size: 18px;
+    color: var(--fg-2);
+  }
+  .text strong {
+    color: var(--fg);
+    font-weight: 600;
+  }
+  .soft {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .soft li {
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: rgba(18, 17, 16, 0.7);
+  }
+  .soft h3 {
+    font-size: 17px;
+    letter-spacing: -0.01em;
+    margin-bottom: 6px;
+  }
+  .soft h3::before {
+    content: '→ ';
+    color: var(--accent);
+  }
+  .soft p {
+    font-size: 15px;
+    color: var(--muted);
+  }
+
+  /* projects */
+  .cards {
+    display: grid;
+    gap: 16px;
+  }
+
+  /* skills */
+  .skills {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .skill {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: rgba(18, 17, 16, 0.7);
+  }
+  .skill:last-child {
+    grid-column: 1 / -1;
+  }
+  .skill h3 {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .seen {
+    margin-top: auto;
+    font-size: 12px;
+    color: var(--dim);
+  }
+
+  /* path */
+  .timeline {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-left: 1px solid var(--line-2);
+  }
+  .timeline li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 130px minmax(0, 1fr);
+    gap: 20px;
+    padding: 0 0 30px 26px;
+  }
+  .timeline li::before {
+    content: '';
+    position: absolute;
+    left: -5px;
+    top: 8px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1.5px solid var(--accent);
+  }
+  .when {
+    padding-top: 2px;
+    font-size: 13px;
+    color: var(--accent);
+  }
+  .timeline h3 {
+    font-size: 21px;
+    letter-spacing: -0.015em;
+  }
+  .timeline h3 a:hover {
+    color: var(--accent);
+  }
+  .place {
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .desc {
+    margin-top: 8px;
+    font-size: 16px;
+    color: var(--fg-2);
+  }
+  .veille {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 24px 26px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: linear-gradient(120deg, var(--accent-soft), rgba(18, 17, 16, 0.7) 60%);
+    transition: border-color 0.3s var(--ease);
+  }
+  .veille:hover {
+    border-color: rgba(242, 160, 61, 0.5);
+  }
+  .veille .label {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .veille .big {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .arrow {
+    display: inline-block;
+    transition: transform 0.3s var(--ease);
+  }
+  .veille:hover .arrow {
+    transform: translateX(5px);
+  }
+
+  /* contact */
+  .form {
+    display: grid;
+    gap: 16px;
+    padding: 28px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: rgba(18, 17, 16, 0.78);
+    backdrop-filter: blur(6px);
+  }
+  .row2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .form label {
+    display: grid;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .form input,
+  .form textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px;
+    border: 1px solid var(--line-2);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--fg);
+    font: inherit;
+    font-size: 16px;
+    transition: border-color 0.2s;
+  }
+  .form textarea {
+    resize: vertical;
+  }
+  .form input:focus,
+  .form textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .hp {
+    position: absolute !important;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .send {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+  }
+  .send button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+  .status-msg {
+    font-size: 15px;
+    color: var(--muted);
+  }
+  .status-msg[data-state='ok'] {
+    color: #7ee0a1;
+  }
+  .status-msg[data-state='error'] {
+    color: #ff9b85;
+  }
+  .privacy {
+    font-size: 13px;
+    color: var(--dim);
+  }
+  .direct {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .direct li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 16px;
+    min-height: 48px;
+    border-bottom: 1px solid var(--line);
+  }
+  .direct .label {
+    width: 80px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+  .direct a {
+    font-size: 17px;
+    transition: color 0.2s;
+  }
+  .direct a:hover {
+    color: var(--accent);
+  }
+  .copy {
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .copy:hover,
+  .copy:global(.done) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* ---------- small screens: one column, the ASCII stage becomes a faint backdrop ---------- */
+  @media (max-width: 899px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+      min-height: auto;
+      padding-block: 120px 64px;
+    }
+    .chapter[data-side='left'] .content {
+      order: 0;
+    }
+    .slot {
+      display: none;
+    }
+    .hero .grid {
+      min-height: 100svh;
+    }
+    .soft,
+    .skills,
+    .row2 {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .timeline li {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 4px;
+    }
+    .form {
+      padding: 20px;
+    }
+  }
+</style>

@@ -1,0 +1,68 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('veille', ({ data }) => import.meta.env.DEV || !data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const fmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+
+<Base title={post.data.title} description={post.data.summary} noindex={post.data.draft}>
+  <article class="wrap post">
+    <a href="/veille" class="back mono"><span aria-hidden="true">←</span> Toute la veille</a>
+    <header>
+      <time class="mono" datetime={post.data.date.toISOString()}>{fmt.format(post.data.date)}</time>
+      <h1>{post.data.title}</h1>
+      <p class="sum">{post.data.summary}</p>
+      {post.data.tags.length > 0 && <ul class="chips">{post.data.tags.map((t) => <li>{t}</li>)}</ul>}
+    </header>
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</Base>
+
+<style>
+  .post {
+    max-width: 780px;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    padding-top: 130px;
+    padding-bottom: 100px;
+  }
+  .back {
+    align-self: flex-start;
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 44px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .back:hover {
+    color: var(--accent);
+  }
+  header {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  time {
+    font-size: 13px;
+    color: var(--accent);
+  }
+  h1 {
+    font-size: clamp(40px, 6vw, 68px);
+    letter-spacing: -0.04em;
+  }
+  .sum {
+    font-size: 20px;
+    color: var(--fg-2);
+  }
+</style>

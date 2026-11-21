@@ -1,0 +1,14 @@
+---
+/** Small mono label above a title. The visible text decodes from random glyphs; screen readers get the plain text. */
+interface Props {
+  num?: string;
+  text: string;
+}
+const { num, text } = Astro.props;
+---
+
+<p class="kicker">
+  {num && <span class="num" aria-hidden="true">{num}</span>}
+  <span class="sr-only">{text}</span>
+  <span aria-hidden="true" data-scramble>{text}</span>
+</p>

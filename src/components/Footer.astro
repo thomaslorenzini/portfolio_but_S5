@@ -1,0 +1,57 @@
+---
+import { SITE } from '../data/site';
+---
+
+<footer class="footer">
+  <div class="wrap row">
+    <p class="mono small">© 2026 {SITE.name} · conçu et codé à la main — Astro, TypeScript, Three.js</p>
+    <ul class="links">
+      <li><a href="/cv">CV</a></li>
+      <li><a href="/veille">Veille</a></li>
+      <li><a href={SITE.github} rel="me noopener" target="_blank">GitHub<span class="sr-only"> (nouvel onglet)</span></a></li>
+      {SITE.linkedin && <li><a href={SITE.linkedin} rel="me noopener" target="_blank">LinkedIn<span class="sr-only"> (nouvel onglet)</span></a></li>}
+      <li><a href="/mentions-legales">Mentions légales</a></li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    position: relative;
+    z-index: 2;
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+    padding-block: 28px;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .small {
+    font-size: 12px;
+    color: var(--dim);
+    letter-spacing: 0.02em;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+  .links a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    color: var(--muted);
+  }
+  .links a:hover {
+    color: var(--accent);
+  }
+</style>
