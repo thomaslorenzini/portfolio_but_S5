@@ -5,7 +5,7 @@ import { SITE } from '../data/site';
 <footer class="foot">
   <p class="mono">© 2026 {SITE.name} · fait avec Astro, TypeScript et Three.js</p>
   <ul class="mono">
-    <li><a href="/cv">CV</a></li>
+    <li><a href="/cv.pdf" target="_blank" rel="noopener">CV<span class="sr-only"> (PDF, nouvel onglet)</span></a></li>
     <li><a href="/veille">Veille</a></li>
     <li><a href={SITE.github} rel="me noopener" target="_blank">GitHub<span class="sr-only"> (nouvel onglet)</span></a></li>
     {SITE.linkedin && <li><a href={SITE.linkedin} rel="me noopener" target="_blank">LinkedIn<span class="sr-only"> (nouvel onglet)</span></a></li>}

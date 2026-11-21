@@ -16,11 +16,10 @@ export const SITE = {
   githubLabel: 'github.com/thomaslorenzini',
   /** TODO : URL du profil LinkedIn (laisser null pour masquer le lien). */
   linkedin: null as string | null,
-  location: 'Est de la France',
-  /** TODO : nom de l’IUT. */
-  school: '[IUT]',
-  /** TODO : période du stage de S6 recherché (ex. « avril → juin 2027 »). */
-  internshipPeriod: '[PÉRIODE]',
+  location: 'Belfort',
+  school: 'IUT de Belfort',
+  /** Stage de S6 recherché (repris du CV). */
+  internshipPeriod: '14 à 16 semaines, dès le 11 janvier 2027',
   accent: '#F2A03D',
 };
 
@@ -36,22 +35,22 @@ export const NAV = [
 export const SKILLS = [
   {
     group: 'Front-end',
-    items: ['React', 'Next.js', 'Vue.js', 'TypeScript', 'HTML / CSS', 'Framer Motion', 'Three.js / GLSL'],
+    items: ['React', 'Next.js', 'Vue.js', 'JavaScript', 'TypeScript', 'HTML / CSS', 'Framer Motion', 'Three.js / GLSL'],
     seen: 'Legacy, GP Explorer, ce portfolio',
   },
   {
     group: 'Back-end',
-    items: ['Node.js', 'Express', 'API REST', 'Authentification', 'Python'],
-    seen: 'GP Explorer, Bluesky Bot',
+    items: ['Node.js', 'Express', 'API REST', 'Authentification', 'Python', 'Java'],
+    seen: 'GP Explorer, Bluesky Bot, bot Discord, Quixo',
   },
   {
     group: 'Données',
     items: ['PostgreSQL', 'SQL', 'Modélisation'],
-    seen: 'GP Explorer',
+    seen: 'Legacy, GP Explorer',
   },
   {
     group: 'Outils',
-    items: ['Git / GitHub', 'Vite', 'Astro', 'Vercel'],
+    items: ['Git / GitHub', 'Vite', 'Astro', 'Vercel', 'Linux', 'macOS'],
     seen: 'tous mes projets',
   },
   {
@@ -86,26 +85,34 @@ export const TIMELINE = [
     when: '2024 → 2027',
     title: 'BUT Informatique',
     place: SITE.school,
-    text: 'Je suis en 3e année. [PARCOURS / SPÉCIALITÉ À COMPLÉTER]',
+    text: 'Je suis en 3e année. On y apprend la programmation orientée objet, le développement web, les bases de données et le shell.',
   },
   {
-    when: '2026',
+    when: 'Avril → juin 2026',
     title: 'Stage de S4 chez Legacy',
     place: 'Boutique de vêtements, Belfort',
     text: 'J’ai fait le site de la boutique, avec un petit outil pour qu’elle puisse modifier le contenu elle-même.',
     href: '/projets/legacy',
   },
   {
-    when: '2025',
-    title: 'Mission freelance : Bluesky Bot',
-    place: 'Client Fiverr',
-    text: 'Un bot pour automatiser des actions sur Bluesky. Le client m’a mis 5/5.',
+    when: '2024 → aujourd’hui',
+    title: 'Développement freelance',
+    place: 'Fiverr et clients en direct',
+    text: 'Je fais des programmes à la demande, de l’analyse du besoin jusqu’à la livraison. Je suis en micro-entreprise depuis avril 2026.',
     href: '/projets/bluesky-bot',
+    linkLabel: 'Exemple : le bot Bluesky',
   },
   {
-    when: '2024',
-    title: 'Baccalauréat',
-    place: '[LYCÉE]',
-    text: '[SPÉCIALITÉS / MENTION À COMPLÉTER]',
+    when: '2022 → 2024',
+    title: 'Baccalauréat général',
+    place: 'Lycée Courbet, Belfort',
+    text: 'Spécialités mathématiques et NSI.',
   },
+];
+
+/** Projets plus petits, présentés sans page dédiée (repris du CV). */
+export const OTHER_PROJECTS = [
+  { when: '2025', title: 'Quixo', text: 'Le jeu de plateau Quixo codé en Java, en groupe, avec une version console et une version graphique.' },
+  { when: '2024', title: 'Site sur Deezer', text: 'Un site web qui présente l’entreprise Deezer, fait en équipe pour un projet à l’IUT.' },
+  { when: '2019 → 2023', title: 'Bot Discord', text: 'Un chatbot en Node.js, utilisé par plusieurs milliers de personnes.' },
 ];

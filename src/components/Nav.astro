@@ -22,7 +22,7 @@ const current = (id: string) => path.startsWith(`/${id}`) || (id === 'projets' &
     </ul>
   </nav>
 
-  <a href="/cv" class="cv mono" aria-current={path === '/cv' ? 'page' : undefined}>CV</a>
+  <a href="/cv.pdf" class="cv mono" target="_blank" rel="noopener">CV<span class="sr-only"> (PDF, nouvel onglet)</span></a>
 
   <details class="menu">
     <summary class="mono">Menu</summary>
@@ -38,7 +38,7 @@ const current = (id: string) => path.startsWith(`/${id}`) || (id === 'projets' &
         ))
       }
       <li>
-        <a href="/cv"><span class="mono">{String(NAV.length + 1).padStart(2, '0')}</span>CV</a>
+        <a href="/cv.pdf" target="_blank" rel="noopener"><span class="mono">{String(NAV.length + 1).padStart(2, '0')}</span>CV (PDF)</a>
       </li>
     </ul>
   </details>

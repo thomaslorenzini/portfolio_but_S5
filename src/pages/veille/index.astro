@@ -8,11 +8,10 @@ const posts = (await getCollection('veille', ({ data }) => import.meta.env.DEV |
 );
 const fmt = new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
-/** TODO : les sources que tu suis réellement (sites, newsletters, chaînes, podcasts…). */
+/** Les sources suivies (reprises du CV). */
 const SOURCES = [
-  { name: '[SOURCE 1]', what: '[ce que tu y trouves]' },
-  { name: '[SOURCE 2]', what: '[ce que tu y trouves]' },
-  { name: '[SOURCE 3]', what: '[ce que tu y trouves]' },
+  { name: 'Stack Overflow Blog', what: 'Des articles sur le métier de développeur, les langages et les outils.' },
+  { name: 'InfoQ', what: 'Des articles et des conférences sur l’architecture logicielle et les pratiques de développement.' },
 ];
 ---
 

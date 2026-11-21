@@ -2,16 +2,16 @@
 title: Legacy
 category: Site vitrine
 context: Stage de S4
-period: "2026 · [DATES DU STAGE]"
+period: Avril à juin 2026
 team: "[TAILLE DE L’ÉQUIPE / TUTEUR]"
 role: J’ai conçu et développé le site
 summary: "Le site de Legacy, une boutique de vêtements pour hommes à Belfort. Je l’ai réalisé pendant mon stage de S4."
-stack: [React, Next.js, TypeScript, Framer Motion]
+stack: [React, Next.js, TypeScript, PostgreSQL, Framer Motion]
 features:
   - Des pages pour présenter la boutique, ses marques, son univers et comment venir
   - Un blog
   - Des animations légères avec Framer Motion
-  - Un petit CMS fait maison pour que la boutique modifie le contenu elle-même
+  - Un CMS fait maison, avec PostgreSQL, pour que la boutique modifie le contenu elle-même
   - Un travail sur le référencement pour que la boutique ressorte sur Google
 challenges:
   - challenge: Retrouver l’ambiance de la boutique sur le site, sans le surcharger.

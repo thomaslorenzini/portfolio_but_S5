@@ -9,7 +9,6 @@ Site portfolio statique : **Astro 7 + TypeScript**, CSS natif, et une scène **T
 npm install
 npm run dev       # http://localhost:4321
 npm run build     # vérification TypeScript + build (dist/)
-npm run cv        # régénère public/cv.pdf depuis /cv (le site doit tourner)
 ```
 
 Node ≥ 22.22 (Astro est fixé en 7.4.1 pour rester compatible avec Node 22.22).
@@ -22,7 +21,7 @@ src/
   data/url.mjs          nom de domaine                                 ← à compléter
   content/projects/*.md un fichier par projet (frontmatter + texte)    ← à compléter
   content/veille/*.md   articles de veille (draft: true = masqué en prod)
-  pages/                accueil, /projets/[slug], /veille, /cv, /mentions-legales, /api/contact
+  pages/                accueil, /projets/[slug], /veille, /mentions-legales, /api/contact
   scripts/stage/        la scène ASCII : formes (shapes.ts), shaders, chorégraphie au scroll (index.ts)
   scripts/ui.ts         micro-interactions communes (menu mobile, labels qui se décodent, copier l’email…)
 ```
@@ -41,7 +40,7 @@ Chercher `[` et `TODO` dans `src/` :
 - `src/data/site.ts` : IUT, période du stage de S6, LinkedIn, parcours, bac
 - `src/content/projects/*.md` : dates, équipe, rôle, contexte, ce que tu en retiens
 - `src/pages/veille/index.astro` : tes vraies sources ; puis écrire au moins un article
-- `src/pages/cv.astro` : langues, centres d’intérêt — puis `npm run cv`
+- `public/cv.pdf` : le vrai CV de Thomas (à remplacer quand il change)
 
 ## Formulaire de contact
 

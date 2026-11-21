@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Kicker from '../components/Kicker.astro';
-import { SITE, SKILLS, SOFT_SKILLS, TIMELINE } from '../data/site';
+import { OTHER_PROJECTS, SITE, SKILLS, SOFT_SKILLS, TIMELINE } from '../data/site';
 import { HERO_CHOICES, SHAPES } from '../scripts/stage/shapes';
 import { asciiDonut } from '../lib/ascii-donut';
 
@@ -28,7 +28,7 @@ const CHAPTERS = 6;
       <section id="top" class="chapter hero" data-chapter data-shape="donut" data-fig="Donut" aria-labelledby="hero-title">
         <div class="hero-top">
           <p class="label">Portfolio · BUT Informatique, 3<sup>e</sup> année</p>
-          <p class="label status"><span class="sq" aria-hidden="true"></span>Je cherche un stage pour le S6 ({SITE.internshipPeriod})</p>
+          <p class="label status"><span class="sq" aria-hidden="true"></span>Je cherche un stage de {SITE.internshipPeriod}</p>
         </div>
 
         <div class="hero-main">
@@ -69,8 +69,8 @@ const CHAPTERS = 6;
             Je m’appelle Thomas, j’ai 20 ans et je suis en 3<sup>e</sup> année de <strong>BUT Informatique</strong> à {SITE.school}.
           </p>
           <p>
-            En plus des cours, j’ai déjà travaillé sur de vrais projets : le site de la boutique Legacy pendant mon stage de S4, et un bot
-            pour un client trouvé sur Fiverr.
+            En plus des cours, j’ai déjà travaillé sur de vrais projets : le site de la boutique Legacy pendant mon stage de S4, et des
+            programmes pour des clients en freelance, sur Fiverr ou en direct. Je suis en micro-entreprise depuis avril 2026.
           </p>
           <p>
             Je fais attention aux détails. Il m’arrive de refaire plusieurs fois une petite animation tant qu’elle ne me plaît pas, et
@@ -81,6 +81,7 @@ const CHAPTERS = 6;
             ce qui est produit. J’essaie aussi de suivre ce qui se passe dans le web, je note ce que je retiens sur{' '}
             <a href="/veille">ma page Veille</a>.
           </p>
+          <p>En dehors de l’informatique, je fais du ski depuis 2010, de la photo, et je joue aux jeux vidéo. Je parle anglais (niveau B2).</p>
         </div>
 
         <h3 class="sub label">Ma façon de travailler</h3>
@@ -127,6 +128,21 @@ const CHAPTERS = 6;
             ))
           }
         </ol>
+
+        <h3 class="sub label">Autres projets</h3>
+        <ul class="rows others">
+          {
+            OTHER_PROJECTS.map((o) => (
+              <li>
+                <span class="when mono">{o.when}</span>
+                <div>
+                  <h4>{o.title}</h4>
+                  <p>{o.text}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
       </section>
 
       <!-- ============ COMPÉTENCES ============ -->
@@ -163,9 +179,14 @@ const CHAPTERS = 6;
               <li>
                 <span class="when mono">{t.when}</span>
                 <div>
-                  <h3>{t.href ? <a href={t.href} class="link">{t.title}</a> : t.title}</h3>
+                  <h3>{t.title}</h3>
                   <p class="place label">{t.place}</p>
                   <p class="desc">{t.text}</p>
+                  {t.href && (
+                    <a href={t.href} class="more link">
+                      {t.linkLabel ?? 'Voir le projet'}
+                    </a>
+                  )}
                 </div>
               </li>
             ))
@@ -238,7 +259,7 @@ const CHAPTERS = 6;
           }
           <div>
             <dt class="label">CV</dt>
-            <dd><a href="/cv.pdf" download="CV-Thomas-Lorenzini.pdf" class="link">Télécharger le PDF</a> · <a href="/cv" class="link">version web</a></dd>
+            <dd><a href="/cv.pdf" download="CV-Thomas-Lorenzini.pdf" class="link">Télécharger le PDF</a></dd>
           </div>
         </dl>
       </section>
@@ -713,6 +734,27 @@ const CHAPTERS = 6;
     font-size: 16px;
     color: var(--fg-2);
   }
+  .more {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 15px;
+  }
+  .others li {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr);
+    gap: 4px 16px;
+    padding: 16px 0;
+  }
+  .others h4 {
+    margin: 0 0 4px;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .others p {
+    font-size: 16px;
+    color: var(--muted);
+  }
   .veille {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 32px;
@@ -904,6 +946,7 @@ const CHAPTERS = 6;
     }
     .skill,
     .timeline li,
+    .others li,
     .direct div {
       grid-template-columns: minmax(0, 1fr);
     }
