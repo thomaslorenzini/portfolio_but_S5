@@ -20,7 +20,7 @@ export const POST: APIRoute = async ({ request, redirect }) => {
   try {
     form = await request.formData();
   } catch {
-    return reply(400, 'Formulaire illisible.');
+    return reply(400, 'Le formulaire n’a pas pu être lu.');
   }
 
   // honeypot: bots fill every field, humans never see this one
@@ -31,10 +31,10 @@ export const POST: APIRoute = async ({ request, redirect }) => {
   const message = String(form.get('message') ?? '').trim();
 
   if (!name || name.length > 100) return reply(400, 'Indiquez votre nom.');
-  if (!EMAIL.test(email) || email.length > 200) return reply(400, 'L’adresse email semble incorrecte.');
+  if (!EMAIL.test(email) || email.length > 200) return reply(400, 'L’adresse email n’a pas l’air valide.');
   if (message.length < 10 || message.length > 5000) return reply(400, 'Le message doit faire entre 10 et 5 000 caractères.');
 
-  if (!RESEND_API_KEY || !CONTACT_TO) return reply(503, 'L’envoi est momentanément indisponible.');
+  if (!RESEND_API_KEY || !CONTACT_TO) return reply(503, 'L’envoi ne marche pas pour le moment.');
 
   try {
     const res = await fetch('https://api.resend.com/emails', {

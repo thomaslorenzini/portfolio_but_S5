@@ -27,19 +27,18 @@ const CHAPTERS = 6;
       <!-- ============ HERO ============ -->
       <section id="top" class="chapter hero" data-chapter data-shape="donut" data-fig="Donut" aria-labelledby="hero-title">
         <div class="hero-top">
-          <p class="label">Portfolio — BUT Informatique, 3<sup>e</sup> année</p>
-          <p class="label status"><span class="sq" aria-hidden="true"></span>Recherche un stage de S6 — {SITE.internshipPeriod}</p>
+          <p class="label">Portfolio · BUT Informatique, 3<sup>e</sup> année</p>
+          <p class="label status"><span class="sq" aria-hidden="true"></span>Je cherche un stage pour le S6 ({SITE.internshipPeriod})</p>
         </div>
 
         <div class="hero-main">
           <h1 id="hero-title">Thomas<br />Lorenzini</h1>
           <p class="lead">
-            Développeur web fullstack. Je conçois des sites et des applications web, de l’interface jusqu’à la base de données — et je les
-            livre.
+            Étudiant en 3<sup>e</sup> année de BUT Informatique. Je fais surtout du développement web, aussi bien le front que le back.
           </p>
           <div class="ctas">
-            <a href="#projets" class="btn solid">Voir les projets <span aria-hidden="true">↓</span></a>
-            <a href="/cv.pdf" class="btn" download="CV-Thomas-Lorenzini.pdf">CV en PDF <span aria-hidden="true">↓</span></a>
+            <a href="#projets" class="btn solid">Voir mes projets <span aria-hidden="true">↓</span></a>
+            <a href="/cv.pdf" class="btn" download="CV-Thomas-Lorenzini.pdf">Mon CV (PDF) <span aria-hidden="true">↓</span></a>
           </div>
         </div>
 
@@ -64,25 +63,27 @@ const CHAPTERS = 6;
       <!-- ============ À PROPOS ============ -->
       <section id="a-propos" class="chapter" data-chapter data-shape="mug" data-fig="Tasse de café" aria-labelledby="about-title">
         <Kicker num="01" text="À propos" />
-        <h2 id="about-title">Moins de promesses, plus de choses qui marchent.</h2>
+        <h2 id="about-title">Qui je suis</h2>
         <div class="prose">
           <p>
-            Je m’appelle Thomas, j’ai 20 ans et je suis en 3<sup>e</sup> année de <strong>BUT Informatique</strong> à {SITE.school}. À côté
-            des cours, je code pour de vrais clients : le site d’une boutique de prêt-à-porter pendant mon stage de S4, un bot commandé
-            sur Fiverr.
+            Je m’appelle Thomas, j’ai 20 ans et je suis en 3<sup>e</sup> année de <strong>BUT Informatique</strong> à {SITE.school}.
           </p>
           <p>
-            Je peux reprendre dix fois une animation d’une demi-seconde. Tant qu’un détail cloche, je ne passe pas à la suite, que ce
-            soit un bouton ou une requête.
+            En plus des cours, j’ai déjà travaillé sur de vrais projets : le site de la boutique Legacy pendant mon stage de S4, et un bot
+            pour un client trouvé sur Fiverr.
           </p>
           <p>
-            J’utilise l’IA tous les jours : elle prend ce qui est long et répétitif, je garde l’architecture et les décisions. Plus une
-            erreur coûterait cher, plus je vérifie de près. Pour rester à jour, je fais de la veille et j’en partage une partie sur{' '}
+            Je fais attention aux détails. Il m’arrive de refaire plusieurs fois une petite animation tant qu’elle ne me plaît pas, et
+            c’est pareil pour le code.
+          </p>
+          <p>
+            J’utilise l’IA tous les jours pour les tâches longues ou répétitives, mais c’est moi qui prends les décisions et qui relis
+            ce qui est produit. J’essaie aussi de suivre ce qui se passe dans le web, je note ce que je retiens sur{' '}
             <a href="/veille">ma page Veille</a>.
           </p>
         </div>
 
-        <h3 class="sub label">Comment je travaille</h3>
+        <h3 class="sub label">Ma façon de travailler</h3>
         <ol class="rows soft">
           {
             SOFT_SKILLS.map((s, i) => (
@@ -101,8 +102,8 @@ const CHAPTERS = 6;
       <!-- ============ PROJETS ============ -->
       <section id="projets" class="chapter" data-chapter data-shape="browser" data-fig="Navigateur" aria-labelledby="projects-title">
         <Kicker num="02" text="Projets" />
-        <h2 id="projects-title">Trois projets livrés.</h2>
-        <p class="intro">Un stage, un projet d’école en équipe, une mission freelance. Pour chacun : le contexte, ce que j’ai fait, et comment.</p>
+        <h2 id="projects-title">Mes projets</h2>
+        <p class="intro">Mon stage de S4, un projet fait en équipe à l’IUT et une mission en freelance. Cliquez sur un projet pour voir le détail.</p>
 
         <ol class="rows projects">
           {
@@ -131,8 +132,8 @@ const CHAPTERS = 6;
       <!-- ============ COMPÉTENCES ============ -->
       <section id="competences" class="chapter" data-chapter data-shape="code" data-fig="Code &lt;/&gt;" aria-labelledby="skills-title">
         <Kicker num="03" text="Compétences" />
-        <h2 id="skills-title">Ce que j’utilise, et où.</h2>
-        <p class="intro">Chaque outil listé ici a servi sur au moins un projet réel.</p>
+        <h2 id="skills-title">Compétences</h2>
+        <p class="intro">Les langages et outils que j’utilise, avec les projets sur lesquels je m’en suis servi.</p>
 
         <div class="rows skills" role="list">
           {
@@ -154,7 +155,7 @@ const CHAPTERS = 6;
       <!-- ============ PARCOURS ============ -->
       <section id="parcours" class="chapter" data-chapter data-shape="cap" data-fig="Toque" aria-labelledby="path-title">
         <Kicker num="04" text="Parcours" />
-        <h2 id="path-title">Formation et expériences.</h2>
+        <h2 id="path-title">Parcours</h2>
 
         <ol class="rows timeline">
           {
@@ -173,7 +174,7 @@ const CHAPTERS = 6;
 
         <a href="/veille" class="veille">
           <span class="label">Veille technologique</span>
-          <span class="big">Ce que je lis, teste et retiens</span>
+          <span class="big">Ce que je lis et ce que je teste</span>
           <span class="go mono" aria-hidden="true">→</span>
         </a>
       </section>
@@ -181,8 +182,8 @@ const CHAPTERS = 6;
       <!-- ============ CONTACT ============ -->
       <section id="contact" class="chapter" data-chapter data-shape="envelope" data-fig="Enveloppe" aria-labelledby="contact-title">
         <Kicker num="05" text="Contact" />
-        <h2 id="contact-title">Un stage, une question ? Écrivez-moi.</h2>
-        <p class="intro">Je réponds à chaque message. Quelques lignes suffisent : qui vous êtes, et ce que vous proposez.</p>
+        <h2 id="contact-title">Me contacter</h2>
+        <p class="intro">Pour une offre de stage ou une simple question, vous pouvez m’écrire avec ce formulaire. Je réponds à tous les messages.</p>
 
         <form class="form" method="post" action="/api/contact" data-contact-form>
           <div class="field">
@@ -206,7 +207,7 @@ const CHAPTERS = 6;
             <p class="status-msg" role="status" aria-live="polite" data-form-status></p>
           </div>
           <p class="privacy full">
-            Vos données servent uniquement à vous répondre : elles ne sont ni stockées sur ce site, ni partagées.{' '}
+            Votre message m’est envoyé par email, il n’est pas enregistré sur le site.{' '}
             <a class="link" href="/mentions-legales#donnees">En savoir plus</a>
           </p>
         </form>
@@ -358,7 +359,7 @@ const CHAPTERS = 6;
       if (!res.ok) throw new Error(data.error || 'L’envoi a échoué.');
       form.reset();
       status.dataset.state = 'ok';
-      status.textContent = 'Message envoyé. Merci, je vous réponds rapidement.';
+      status.textContent = 'Message envoyé, merci ! Je vous réponds dès que possible.';
     } catch (err) {
       status.dataset.state = 'error';
       status.textContent = `${(err as Error).message} Vous pouvez aussi m’écrire directement par email.`;
@@ -685,7 +686,7 @@ const CHAPTERS = 6;
     color: var(--muted);
   }
   .seen::before {
-    content: 'vu sur : ';
+    content: 'utilisé sur : ';
   }
 
   .timeline li {

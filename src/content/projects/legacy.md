@@ -1,22 +1,23 @@
 ---
 title: Legacy
-category: Site vitrine — prêt-à-porter
+category: Site vitrine
 context: Stage de S4
 period: "2026 · [DATES DU STAGE]"
 team: "[TAILLE DE L’ÉQUIPE / TUTEUR]"
-role: Conception et développement du site
-summary: "Le site d’une boutique de prêt-à-porter haut de gamme à Belfort. L’idée : qu’en ligne, on ressente la même chose qu’en poussant la porte du magasin."
+role: J’ai conçu et développé le site
+summary: "Le site de Legacy, une boutique de vêtements pour hommes à Belfort. Je l’ai réalisé pendant mon stage de S4."
 stack: [React, Next.js, TypeScript, Framer Motion]
 features:
-  - Pages vitrines qui reprennent l’univers de la boutique (marques, univers, accès au magasin, blog)
-  - Animations discrètes avec Framer Motion
-  - Un petit CMS fait maison pour que la boutique modifie ses contenus en deux clics
-  - Un référencement pensé pour être trouvée sur Google
+  - Des pages pour présenter la boutique, ses marques, son univers et comment venir
+  - Un blog
+  - Des animations légères avec Framer Motion
+  - Un petit CMS fait maison pour que la boutique modifie le contenu elle-même
+  - Un travail sur le référencement pour que la boutique ressorte sur Google
 challenges:
-  - challenge: Retranscrire l’univers de la boutique, sans en faire trop.
-    solution: Des animations discrètes avec Framer Motion, au service des photos du magasin plutôt qu’en concurrence avec elles.
-  - challenge: Permettre à la boutique de modifier son site seule, sans avoir à m’appeler.
-    solution: Un CMS fait maison, réduit à ce dont elle a besoin, pour changer les contenus en deux clics.
+  - challenge: Retrouver l’ambiance de la boutique sur le site, sans le surcharger.
+    solution: J’ai gardé des animations simples avec Framer Motion et j’ai laissé de la place aux photos du magasin.
+  - challenge: La boutique voulait pouvoir changer son site sans passer par moi à chaque fois.
+    solution: J’ai fait un petit CMS avec seulement ce dont elle avait besoin, pour qu’elle modifie ses textes en quelques clics.
 url: https://www.legacy-belfort.fr/
 cover: ../../assets/projects/legacy.webp
 coverAlt: Page d’accueil du site Legacy, avec une photo de la boutique et le logo au centre.
@@ -26,11 +27,11 @@ shape: garment
 
 ## Contexte
 
-[À COMPLÉTER : l’entreprise d’accueil, le cadre du stage, comment le projet t’a été confié.]
+[À COMPLÉTER : l’entreprise d’accueil, comment s’est passé le stage, comment le projet t’a été confié.]
 
 ## Objectif
 
-Donner à une boutique de prêt-à-porter haut de gamme un site à la hauteur de son magasin : **être trouvée sur Google**, et **donner envie de passer en boutique**.
+La boutique voulait un site qui lui ressemble, qui la fasse apparaître sur Google et qui donne envie de venir au magasin.
 
 ## Ce que j’en retiens
 

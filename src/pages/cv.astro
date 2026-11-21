@@ -10,19 +10,19 @@ const host = new URL(SITE.url).host;
 const donut = asciiDonut(30, 15, 0.7, 0.4, '.:-=+*#%@');
 ---
 
-<Base title="CV" description="CV de Thomas Lorenzini, développeur web fullstack, étudiant en 3e année de BUT Informatique.">
+<Base title="CV" description="CV de Thomas Lorenzini, étudiant en 3e année de BUT Informatique.">
   <div class="screen">
     <div class="topline">
-      <p class="label">CV — version web · le même document existe en PDF</p>
+      <p class="label">Mon CV, aussi disponible en PDF</p>
       <a href="/cv.pdf" class="btn solid" download="CV-Thomas-Lorenzini.pdf">Télécharger le PDF <span aria-hidden="true">↓</span></a>
     </div>
 
     <article class="sheet" aria-label="CV de Thomas Lorenzini">
       <header class="top">
         <div>
-          <p class="status mono"><span class="dot" aria-hidden="true"></span> Recherche un stage de S6 — {SITE.internshipPeriod}</p>
+          <p class="status mono"><span class="dot" aria-hidden="true"></span> Je cherche un stage pour le S6 ({SITE.internshipPeriod})</p>
           <h1>Thomas Lorenzini</h1>
-          <p class="role">Développeur web fullstack · Étudiant en 3<sup>e</sup> année de BUT Informatique</p>
+          <p class="role">Étudiant en 3<sup>e</sup> année de BUT Informatique · Développement web</p>
         </div>
         <pre class="art" aria-hidden="true">{donut}</pre>
       </header>
@@ -68,28 +68,28 @@ const donut = asciiDonut(30, 15, 0.7, 0.4, '.:-=+*#%@');
           <section>
             <h2>Profil</h2>
             <p>
-              Étudiant en 3<sup>e</sup> année de BUT Informatique, je conçois des sites et des applications web, de l’interface jusqu’à la
-              base de données. À côté des cours, je code pour de vrais clients. Je ne passe pas à la suite tant qu’un détail cloche.
+              Je suis en 3<sup>e</sup> année de BUT Informatique et je fais surtout du développement web, front et back. J’ai déjà
+              travaillé pour de vrais clients, pendant mon stage de S4 et en freelance.
             </p>
           </section>
 
           <section>
             <h2>Expériences</h2>
             <div class="item">
-              <div class="line"><h3>Stage de S4 — Legacy</h3><span class="when">{byId.legacy?.period}</span></div>
-              <p class="where">Boutique de prêt-à-porter haut de gamme, Belfort</p>
+              <div class="line"><h3>Stage de S4 chez Legacy</h3><span class="when">{byId.legacy?.period}</span></div>
+              <p class="where">Boutique de vêtements pour hommes, Belfort</p>
               <ul>
-                <li>Conception et développement du site vitrine (React, Next.js, TypeScript, Framer Motion).</li>
-                <li>CMS fait maison pour que la boutique modifie ses contenus seule.</li>
-                <li>Site en ligne : legacy-belfort.fr</li>
+                <li>Le site vitrine de la boutique, en React, Next.js, TypeScript et Framer Motion.</li>
+                <li>Un petit CMS fait maison pour que la boutique modifie son contenu elle-même.</li>
+                <li>En ligne : legacy-belfort.fr</li>
               </ul>
             </div>
             <div class="item">
-              <div class="line"><h3>Mission freelance — Bluesky Bot</h3><span class="when">2025</span></div>
+              <div class="line"><h3>Freelance : Bluesky Bot</h3><span class="when">2025</span></div>
               <p class="where">Client Fiverr</p>
               <ul>
-                <li>Bot Python sur mesure : rotation de proxys, reprises automatiques sur les limites de l’API.</li>
-                <li>Livré plus vite que prévu, noté 5/5 sur la communication, la qualité et la valeur.</li>
+                <li>Un bot Python sur mesure pour automatiser des actions sur Bluesky.</li>
+                <li>Livré avant la date prévue, noté 5/5 par le client.</li>
               </ul>
             </div>
           </section>
@@ -97,16 +97,16 @@ const donut = asciiDonut(30, 15, 0.7, 0.4, '.:-=+*#%@');
           <section>
             <h2>Projets</h2>
             <div class="item">
-              <div class="line"><h3>GP Explorer — projet universitaire en équipe</h3><span class="when">{byId['gp-explorer']?.period}</span></div>
+              <div class="line"><h3>GP Explorer, projet d’équipe à l’IUT</h3><span class="when">{byId['gp-explorer']?.period}</span></div>
               <ul>
-                <li>Plateforme de réservation d’événements avec back-office : Vue.js, Node.js, Express, PostgreSQL.</li>
-                <li>Cahier des charges, répartition des tâches, relectures de code.</li>
+                <li>Un site de réservation d’événements avec un espace admin (Vue.js, Node.js, Express, PostgreSQL).</li>
+                <li>Cahier des charges, répartition des tâches et relecture du code des autres.</li>
               </ul>
             </div>
             <div class="item">
               <div class="line"><h3>Ce portfolio</h3><span class="when">2026</span></div>
               <ul>
-                <li>Astro, TypeScript, Three.js : une scène ASCII temps réel qui se recompose au scroll.</li>
+                <li>Fait avec Astro et TypeScript, avec une animation en ASCII réalisée avec Three.js.</li>
               </ul>
             </div>
           </section>
@@ -115,7 +115,7 @@ const donut = asciiDonut(30, 15, 0.7, 0.4, '.:-=+*#%@');
             <h2>Formation</h2>
             <div class="item">
               <div class="line"><h3>BUT Informatique</h3><span class="when">2024 → 2027</span></div>
-              <p class="where">{SITE.school} · 3<sup>e</sup> année en cours</p>
+              <p class="where">{SITE.school} · en 3<sup>e</sup> année</p>
             </div>
             <div class="item">
               <div class="line"><h3>Baccalauréat [SPÉCIALITÉS]</h3><span class="when">2024</span></div>
@@ -125,7 +125,7 @@ const donut = asciiDonut(30, 15, 0.7, 0.4, '.:-=+*#%@');
         </div>
       </div>
 
-      <footer class="foot mono">Portfolio et projets détaillés : {host}</footer>
+      <footer class="foot mono">Mon portfolio, avec le détail des projets : {host}</footer>
     </article>
   </div>
 </Base>
