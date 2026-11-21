@@ -22,6 +22,8 @@ const projects = defineCollection({
       cover: image().optional(),
       coverAlt: z.string().optional(),
       order: z.number(),
+      /** ASCII shape shown in the viewer while the project is hovered on the home page. */
+      shape: z.enum(['garment', 'f1', 'bluesky']).optional(),
     }),
 });
 

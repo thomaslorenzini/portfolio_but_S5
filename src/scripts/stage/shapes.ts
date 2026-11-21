@@ -7,7 +7,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
  * All clouds have the same N, so point i of one shape can fly to point i of another: that is the whole morph.
  * Points are sorted bottom to top, so the morph flows instead of crossing the whole object.
  */
-export type ShapeId = 'donut' | 'code' | 'mug' | 'browser' | 'cap' | 'envelope';
+export type ShapeId = 'donut' | 'code' | 'mug' | 'browser' | 'cap' | 'envelope' | 'garment' | 'f1' | 'bluesky';
 export type Cloud = { id: string; pos: Float32Array; nor: Float32Array };
 /** `relief`: how much depth brightens a character; high for flat, embossed shapes so their details read. */
 export type ShapeConfig = { label: string; tilt: number; spin: 'full' | 'sway'; yaw: number; relief: number };
@@ -19,6 +19,10 @@ export const SHAPES: Record<ShapeId, ShapeConfig> = {
   browser: { label: 'Navigateur', tilt: 0.12, spin: 'sway', yaw: 0.25, relief: 4 },
   cap: { label: 'Toque', tilt: 0.72, spin: 'full', yaw: 0, relief: 0 },
   envelope: { label: 'Enveloppe', tilt: 0.12, spin: 'sway', yaw: -0.25, relief: 4 },
+  // shown while a project is hovered
+  garment: { label: 'Vêtement', tilt: 0.1, spin: 'sway', yaw: -0.25, relief: 1.6 },
+  f1: { label: 'Formule 1', tilt: 0.3, spin: 'sway', yaw: 0.38, relief: 0 },
+  bluesky: { label: 'Bluesky', tilt: 0.12, spin: 'sway', yaw: 0.25, relief: 0.6 },
 };
 
 /** Shapes offered by the hero picker. Add an id here (and a builder below) to offer a new one. */
@@ -67,6 +71,21 @@ const stroke = (x0: number, y0: number, x1: number, y1: number, w: number, d: nu
   const g = new THREE.BoxGeometry(len, w, d);
   g.rotateZ(Math.atan2(y1 - y0, x1 - x0));
   g.translate((x0 + x1) / 2, (y0 + y1) / 2, 0);
+  return g;
+};
+
+/** A flat outline extruded, plus its mirror image: symmetric logos and garments are drawn as their right half. */
+const mirrored = (half: THREE.Shape, depth: number, bevel = 0.04) => {
+  const right = slab(half, depth, bevel);
+  const left = right.clone();
+  left.scale(-1, 1, 1);
+  return [right, left];
+};
+
+const cylinder = (r: number, h: number, x: number, y: number, z: number) => {
+  const g = new THREE.CylinderGeometry(r, r, h, 28);
+  g.rotateX(Math.PI / 2);
+  g.translate(x, y, z);
   return g;
 };
 
@@ -136,6 +155,73 @@ const BUILDERS: Record<ShapeId, () => THREE.BufferGeometry> = {
     const tassel = new THREE.CylinderGeometry(0.05, 0.16, 0.5, 16);
     tassel.translate(1.9, -0.65, 0.02);
     return merge([board, skull, rim, button, cord, tassel]);
+  },
+
+  // Legacy: a T-shirt on a hanger
+  garment: () => {
+    // one outline (not two mirrored halves) so no seam shows down the middle
+    const side: [number, number][] = [[0.42, 1.18], [1.0, 1.02], [1.72, 0.38], [1.3, -0.04], [0.98, 0.26], [1.0, -1.5]];
+    const shirt = new THREE.Shape();
+    shirt.moveTo(-0.42, 1.18);
+    shirt.quadraticCurveTo(-0.3, 0.88, 0, 0.86);
+    shirt.quadraticCurveTo(0.3, 0.88, 0.42, 1.18);
+    side.slice(1).forEach(([x, y]) => shirt.lineTo(x, y));
+    [...side].reverse().slice(0, -1).forEach(([x, y]) => shirt.lineTo(-x, y));
+    shirt.closePath();
+    const collar = new THREE.TorusGeometry(0.43, 0.05, 8, 40, Math.PI);
+    collar.rotateZ(Math.PI);
+    collar.scale(1, 0.75, 1);
+    collar.translate(0, 1.19, 0.3);
+    const hook = tube([[0, 1.05, 0.12], [0, 1.45, 0.12], [0.08, 1.66, 0.12], [0.24, 1.62, 0.12], [0.26, 1.48, 0.12]], 0.045);
+    const pocket = slab(roundedRect(0.42, 0.42, 0.04), 0.06, 0.01);
+    pocket.translate(-0.5, 0.25, 0.27);
+    return merge([slab(shirt, 0.26, 0.04), collar, hook, pocket]);
+  },
+
+  // GP Explorer: a Formula 1 car, nose to the left
+  f1: () => {
+    const parts: THREE.BufferGeometry[] = [
+      box(2.4, 0.3, 0.5, -0.1, 0.05, 0), // monocoque
+      box(2.9, 0.05, 1.25, 0.2, -0.17, 0), // floor
+      box(1.3, 0.3, 0.42, 0.55, 0.02, 0.45), // sidepods
+      box(1.3, 0.3, 0.42, 0.55, 0.02, -0.45),
+      box(1.15, 0.32, 0.36, 0.95, 0.28, 0), // engine cover
+      box(0.9, 0.42, 0.04, 1.15, 0.5, 0), // fin
+      box(0.32, 0.05, 2.1, -2.2, -0.17, 0), // front wing
+      box(0.42, 0.22, 0.04, -2.2, -0.08, 1.05),
+      box(0.42, 0.22, 0.04, -2.2, -0.08, -1.05),
+      box(0.36, 0.06, 1.35, 2.05, 0.66, 0), // rear wing
+      box(0.5, 0.55, 0.04, 2.05, 0.45, 0.68),
+      box(0.5, 0.55, 0.04, 2.05, 0.45, -0.68),
+      box(0.08, 0.45, 0.06, 1.9, 0.38, 0),
+      cylinder(0.4, 0.34, -1.35, 0.06, 0.88), // wheels
+      cylinder(0.4, 0.34, -1.35, 0.06, -0.88),
+      cylinder(0.47, 0.44, 1.35, 0.13, 0.9),
+      cylinder(0.47, 0.44, 1.35, 0.13, -0.9),
+    ];
+    const nose = new THREE.CylinderGeometry(0.07, 0.2, 1.1, 14);
+    nose.rotateZ(Math.PI / 2);
+    nose.translate(-1.75, -0.02, 0);
+    const helmet = new THREE.SphereGeometry(0.17, 20, 14);
+    helmet.translate(-0.2, 0.33, 0);
+    const halo = new THREE.TorusGeometry(0.28, 0.035, 8, 28, Math.PI);
+    halo.rotateX(Math.PI / 2);
+    halo.rotateZ(Math.PI / 2);
+    halo.translate(-0.2, 0.47, 0);
+    return merge([...parts, nose, helmet, halo]);
+  },
+
+  // Bluesky Bot: the butterfly, drawn as its right half
+  bluesky: () => {
+    const half = new THREE.Shape();
+    half.moveTo(0, 0.05);
+    half.bezierCurveTo(0.35, 0.55, 0.95, 1.25, 1.45, 1.32);
+    half.bezierCurveTo(1.82, 1.37, 1.86, 1.0, 1.76, 0.55);
+    half.bezierCurveTo(1.66, 0.15, 1.32, -0.06, 0.96, -0.08);
+    half.bezierCurveTo(1.46, -0.22, 1.42, -0.96, 0.92, -1.12);
+    half.bezierCurveTo(0.5, -1.24, 0.18, -0.72, 0, -0.36);
+    half.closePath();
+    return merge(mirrored(half, 0.32, 0.05));
   },
 
   envelope: () => {

@@ -18,6 +18,7 @@ challenges:
   - challenge: Empêcher qu’un événement soit réservé au-delà de sa capacité.
     solution: La vérification de capacité se fait côté serveur, au moment de la réservation ; l’API répond « complet » (409) si la dernière place vient de partir.
 order: 2
+shape: f1
 ---
 
 ## Contexte

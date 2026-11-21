@@ -21,6 +21,7 @@ url: https://www.legacy-belfort.fr/
 cover: ../../assets/projects/legacy.webp
 coverAlt: Page d’accueil du site Legacy, avec une photo de la boutique et le logo au centre.
 order: 1
+shape: garment
 ---
 
 ## Contexte

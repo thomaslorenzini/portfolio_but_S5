@@ -5,6 +5,9 @@ import { buildAtlas, makeMaterials } from './shaders';
 const MONO = '"Geist Mono Variable", ui-monospace, monospace';
 
 type Override = { from: Cloud; fromCfg: ShapeConfig; to: ShapeId; start: number; dur: number };
+/** A short morph shown while something on the page is hovered (a project row), then back to the chapter's shape. */
+type Hover = { from: Cloud; fromCfg: ShapeConfig; to: Cloud; toCfg: ShapeConfig; start: number; active: boolean };
+const HOVER_MS = 900;
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (t: number) => t * t * (3 - 2 * t);
@@ -20,7 +23,7 @@ const hexToVec = (h: string) => {
 /** Give the main thread back between heavy steps, so booting the stage never blocks input for long. */
 const yieldTask = () => new Promise<void>((r) => setTimeout(r, 0));
 
-export type Stage = { setHeroShape(id: ShapeId): void; destroy(): void };
+export type Stage = { setHeroShape(id: ShapeId): void; setHover(id: ShapeId | null): void; destroy(): void };
 
 /**
  * Mounts the ASCII stage on a canvas that lives in its own panel (it never sits under text).
@@ -115,7 +118,8 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
   renderer.compile(scene, camera);
   await yieldTask();
   const idle = (cb: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(cb) : setTimeout(cb, 50));
-  const pending = [...new Set(shapes.slice(1))];
+  const hoverShapes = [...document.querySelectorAll<HTMLElement>('[data-hover-shape]')].map((el) => el.dataset.hoverShape as ShapeId);
+  const pending = [...new Set([...shapes.slice(1), ...hoverShapes])];
   const prepareNext = () => {
     const id = pending.shift();
     if (!id) return;
@@ -182,6 +186,9 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
   let override: Override | null = intro
     ? { from: intro, fromCfg: { label: '', tilt: 0.3, spin: 'full', yaw: 0, relief: 0 }, to: shapes[0], start: performance.now(), dur: 2000 }
     : null;
+  let hover: Hover | null = null;
+  const settled = () => Math.abs(P - Math.round(P)) < 0.03;
+  const chapterAt = () => clamp(Math.round(P), 0, chapters.length - 1);
   let spin = 0;
   let last = performance.now();
   let raf = 0;
@@ -224,6 +231,21 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
       b = shape(shapes[jb]);
       cfgA = SHAPES[shapes[ja]];
       cfgB = SHAPES[shapes[jb]];
+      if (hover && !settled()) hover = null; // scrolling away cancels the hover morph
+      if (hover) {
+        t = clamp((now - hover.start) / HOVER_MS);
+        a = hover.from;
+        b = hover.to;
+        cfgA = hover.fromCfg;
+        cfgB = hover.toCfg;
+        if (t >= 1 && !hover.active) {
+          hover = null;
+          const c = chapterAt();
+          a = b = shape(shapes[c]);
+          cfgA = cfgB = SHAPES[shapes[c]];
+          t = 0;
+        }
+      }
     }
     setPair(a, b);
     const k = smooth(t);
@@ -282,6 +304,18 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
         override = { from, fromCfg, to: id, start: performance.now(), dur: 1400 };
       }
       shapes[0] = id;
+    },
+    setHover(id) {
+      if (override || !settled()) return;
+      const c = chapterAt();
+      const from = hover ? hover.to : shape(shapes[c]);
+      const fromCfg = hover ? hover.toCfg : SHAPES[shapes[c]];
+      if (id) {
+        if (hover?.active && hover.to === shape(id)) return;
+        hover = { from, fromCfg, to: shape(id), toCfg: SHAPES[id], start: performance.now(), active: true };
+      } else if (hover) {
+        hover = { from, fromCfg, to: shape(shapes[c]), toCfg: SHAPES[shapes[c]], start: performance.now(), active: false };
+      }
     },
     destroy() {
       stop();

@@ -20,6 +20,7 @@ challenges:
 cover: ../../assets/projects/bluesky.webp
 coverAlt: Avis du client sur Fiverr, noté 5 sur 5 en communication, qualité et valeur de la livraison.
 order: 3
+shape: bluesky
 ---
 
 ## Contexte

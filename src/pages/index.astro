@@ -108,7 +108,7 @@ const CHAPTERS = 6;
           {
             projects.map((p, i) => (
               <li>
-                <a href={`/projets/${p.id}`}>
+                <a href={`/projets/${p.id}`} data-hover-shape={p.data.shape} data-hover-label={p.data.shape && SHAPES[p.data.shape].label}>
                   <span class="idx mono">{String(i + 1).padStart(2, '0')}</span>
                   <span class="main">
                     <span class="meta label">
@@ -303,6 +303,22 @@ const CHAPTERS = 6;
       stage?.setHeroShape(btn.dataset.shapePick as ShapeId);
     }),
   );
+
+  // ---------- hovering a project shows its own object in the viewer ----------
+  document.querySelectorAll<HTMLElement>('[data-hover-shape]').forEach((row) => {
+    const enter = () => {
+      stage?.setHover(row.dataset.hoverShape as ShapeId);
+      if (hudFig) hudFig.textContent = row.dataset.hoverLabel ?? '';
+    };
+    const leave = () => {
+      stage?.setHover(null);
+      setHud(chapters.findIndex((c) => c.id === 'projets'));
+    };
+    row.addEventListener('pointerenter', enter);
+    row.addEventListener('focus', enter);
+    row.addEventListener('pointerleave', leave);
+    row.addEventListener('blur', leave);
+  });
 
   // ---------- cursor readout in the viewer ----------
   const viewer = document.querySelector<HTMLElement>('.viewer');
