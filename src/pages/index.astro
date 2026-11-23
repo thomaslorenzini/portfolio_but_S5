@@ -175,10 +175,13 @@ const CHAPTERS = 6;
           <h2 id="path-title">Parcours</h2>
         </header>
 
-        <ol class="rows timeline">
+        <!-- the rail on the left is drawn in ASCII characters as the page scrolls (src/scripts/timeline.ts) -->
+        <div class="tl" data-timeline>
+          <canvas class="rail" aria-hidden="true"></canvas>
+          <ol class="timeline">
           {
             TIMELINE.map((t) => (
-              <li>
+              <li data-node>
                 <span class="when mono">{t.when}</span>
                 <div>
                   <h3>{t.title}</h3>
@@ -193,7 +196,8 @@ const CHAPTERS = 6;
               </li>
             ))
           }
-        </ol>
+          </ol>
+        </div>
 
         <a href="/veille" class="veille">
           <span class="label">Veille technologique</span>
@@ -299,6 +303,14 @@ const CHAPTERS = 6;
   const idle = (cb: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(cb, { timeout: 1200 }) : setTimeout(cb, 200));
   if (document.readyState === 'complete') idle(boot);
   else addEventListener('load', () => idle(boot), { once: true });
+
+  // ---------- parcours: ASCII timeline drawn while scrolling ----------
+  const timeline = document.querySelector<HTMLElement>('[data-timeline]');
+  if (timeline) {
+    import('../scripts/timeline').then(({ mountTimeline }) =>
+      mountTimeline(timeline, getComputedStyle(root).getPropertyValue('--accent').trim() || '#f2a03d'),
+    );
+  }
 
   // ---------- viewer labels + current section in the menu ----------
   const chapters = [...document.querySelectorAll<HTMLElement>('[data-chapter]')];
@@ -716,11 +728,28 @@ const CHAPTERS = 6;
     content: 'utilisé sur : ';
   }
 
+  /* ---------- parcours: an ASCII rail on the left, drawn while scrolling ---------- */
+  .tl {
+    position: relative;
+    padding-left: 56px;
+  }
+  .rail {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 35px;
+    height: 100%;
+  }
+  .timeline {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
   .timeline li {
     display: grid;
     grid-template-columns: 140px minmax(0, 1fr);
     gap: 4px 16px;
-    padding: 26px 0;
+    padding: 22px 0 30px;
   }
   .when {
     padding-top: 3px;
@@ -996,6 +1025,10 @@ const CHAPTERS = 6;
     }
     .timeline li {
       gap: 2px;
+      padding: 18px 0 24px;
+    }
+    .tl {
+      padding-left: 44px;
     }
     .others h4,
     .others p {
