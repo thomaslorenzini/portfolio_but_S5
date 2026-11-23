@@ -206,29 +206,27 @@ const CHAPTERS = 6;
         <h2 id="contact-title">Me contacter</h2>
         <p class="intro">Pour une offre de stage ou une simple question, vous pouvez m’écrire avec ce formulaire. Je réponds à tous les messages.</p>
 
-        <form class="form" method="post" action="/api/contact" data-contact-form>
+        <!-- Opens the visitor's own mail app with the message ready to send: no server, no third-party service.
+             Without JavaScript the browser builds the mailto link itself from the "subject" and "body" fields. -->
+        <form class="form" method="get" action={`mailto:${SITE.email}`} data-contact-form>
           <div class="field">
             <label for="f-name" class="label">Nom</label>
             <input id="f-name" name="name" type="text" autocomplete="name" required maxlength="100" />
           </div>
           <div class="field">
-            <label for="f-email" class="label">Email</label>
-            <input id="f-email" name="email" type="email" autocomplete="email" required maxlength="200" />
+            <label for="f-subject" class="label">Objet</label>
+            <input id="f-subject" name="subject" type="text" maxlength="150" placeholder="Offre de stage, question…" />
           </div>
           <div class="field full">
             <label for="f-message" class="label">Message</label>
-            <textarea id="f-message" name="message" rows="6" required minlength="10" maxlength="5000"></textarea>
-          </div>
-          <div class="hp" aria-hidden="true">
-            <label for="f-website">Ne pas remplir</label>
-            <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+            <textarea id="f-message" name="body" rows="6" required minlength="10" maxlength="5000"></textarea>
           </div>
           <div class="send full">
-            <button type="submit" class="btn solid">Envoyer <span aria-hidden="true">→</span></button>
+            <button type="submit" class="btn solid">Écrire le mail <span aria-hidden="true">→</span></button>
             <p class="status-msg" role="status" aria-live="polite" data-form-status></p>
           </div>
           <p class="privacy full">
-            Votre message m’est envoyé par email, il n’est pas enregistré sur le site.{' '}
+            Le bouton ouvre votre messagerie avec le message prêt à envoyer. Rien n’est enregistré ni envoyé par le site.{' '}
             <a class="link" href="/mentions-legales#donnees">En savoir plus</a>
           </p>
         </form>
@@ -364,28 +362,21 @@ const CHAPTERS = 6;
     { passive: true },
   );
 
-  // ---------- contact form: send without leaving the page (it also works without JavaScript) ----------
+  // ---------- contact form: opens the visitor's mail app with a ready-to-send message ----------
+  // built by hand so spaces stay spaces (a native GET form would turn them into "+")
   const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
   const status = form?.querySelector<HTMLElement>('[data-form-status]');
-  form?.addEventListener('submit', async (e) => {
+  form?.addEventListener('submit', (e) => {
     e.preventDefault();
-    if (!status) return;
-    const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
-    btn.disabled = true;
-    status.dataset.state = 'pending';
-    status.textContent = 'Envoi en cours…';
-    try {
-      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
-      const data = (await res.json().catch(() => ({}))) as { error?: string };
-      if (!res.ok) throw new Error(data.error || 'L’envoi a échoué.');
-      form.reset();
+    const data = new FormData(form);
+    const name = String(data.get('name') ?? '').trim();
+    const subject = String(data.get('subject') ?? '').trim() || `Message de ${name} via le portfolio`;
+    const body = `${String(data.get('body') ?? '').trim()}\n\n${name}`;
+    const to = form.getAttribute('action') ?? '';
+    location.href = `${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    if (status) {
       status.dataset.state = 'ok';
-      status.textContent = 'Message envoyé, merci ! Je vous réponds dès que possible.';
-    } catch (err) {
-      status.dataset.state = 'error';
-      status.textContent = `${(err as Error).message} Vous pouvez aussi m’écrire directement par email.`;
-    } finally {
-      btn.disabled = false;
+      status.textContent = `Votre messagerie devrait s’ouvrir. Si rien ne s’ouvre, écrivez-moi à ${to.replace('mailto:', '')}.`;
     }
   });
 </script>
@@ -820,13 +811,6 @@ const CHAPTERS = 6;
     outline: none;
     border-color: var(--fg);
   }
-  .hp {
-    position: absolute;
-    left: -9999px;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-  }
   .send {
     display: flex;
     flex-wrap: wrap;
@@ -842,9 +826,6 @@ const CHAPTERS = 6;
   }
   .status-msg[data-state='ok'] {
     color: var(--fg);
-  }
-  .status-msg[data-state='error'] {
-    color: #ff9e8a;
   }
   .privacy {
     font-size: 13px;

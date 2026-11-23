@@ -21,7 +21,7 @@ src/
   data/url.mjs          nom de domaine                                 ← à compléter
   content/projects/*.md un fichier par projet (frontmatter + texte)    ← à compléter
   content/veille/*.md   articles de veille (draft: true = masqué en prod)
-  pages/                accueil, /projets/[slug], /veille, /mentions-legales, /api/contact
+  pages/                accueil, /projets/[slug], /veille, /mentions-legales
   scripts/stage/        la scène ASCII : formes (shapes.ts), shaders, chorégraphie au scroll (index.ts)
   scripts/ui.ts         micro-interactions communes (menu mobile, labels qui se décodent, copier l’email…)
 ```
@@ -44,6 +44,5 @@ Chercher `[` et `TODO` dans `src/` :
 
 ## Formulaire de contact
 
-Envoi par email via [Resend](https://resend.com). Sur Vercel, définir les variables (voir `.env.example`) :
-`RESEND_API_KEY`, `CONTACT_TO`, et `CONTACT_FROM` (adresse d’un domaine vérifié sur Resend).
-Sans clé, le formulaire répond « envoi indisponible » et propose l’email direct.
+Aucun serveur ni service tiers : le formulaire ouvre la messagerie du visiteur (lien `mailto:` vers `SITE.email`,
+dans `src/data/site.ts`) avec l’objet et le message déjà remplis. Aucune variable d’environnement à définir.
