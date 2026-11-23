@@ -21,6 +21,8 @@ const projects = defineCollection({
       repo: z.url().optional(),
       cover: image().optional(),
       coverAlt: z.string().optional(),
+      /** Extra screenshots, shown as small thumbnails under the cover; a click opens them full size. */
+      gallery: z.array(z.object({ image: image(), alt: z.string() })).default([]),
       order: z.number(),
       /** ASCII shape shown in the viewer while the project is hovered on the home page. */
       shape: z.enum(['garment', 'f1', 'bluesky']).optional(),

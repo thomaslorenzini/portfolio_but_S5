@@ -1,6 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 
 export async function getStaticPaths() {
@@ -15,6 +15,15 @@ const { project, index, total, next } = Astro.props;
 const p = project.data;
 const { Content } = await render(project);
 const pad = (n: number) => String(n).padStart(2, '0');
+
+// every screenshot of the page (cover first, then the gallery) can be opened full size in the lightbox
+const shots = await Promise.all(
+  [...(p.cover ? [{ image: p.cover, alt: p.coverAlt ?? '' }] : []), ...p.gallery].map(async (s) => ({
+    src: (await getImage({ src: s.image, width: Math.min(2400, s.image.width), format: 'webp' })).src,
+    alt: s.alt,
+  })),
+);
+const offset = p.cover ? 1 : 0;
 ---
 
 <Base title={`${p.title} — ${p.context}`} description={`${p.title} : ${p.summary} Technologies : ${p.stack.join(', ')}.`}>
@@ -59,9 +68,30 @@ const pad = (n: number) => String(n).padStart(2, '0');
     {
       p.cover && (
         <figure class="cover">
-          <Image src={p.cover} alt={p.coverAlt ?? ''} widths={[640, 1024, 1600]} sizes="(max-width: 1280px) 100vw, 1180px" loading="eager" />
+          <button type="button" class="zoom" data-shot="0" aria-label="Agrandir l’image">
+            <Image src={p.cover} alt={p.coverAlt ?? ''} widths={[640, 1024, 1600]} sizes="(max-width: 1280px) 100vw, 1180px" loading="eager" />
+          </button>
           {p.coverAlt && <figcaption class="label">{p.coverAlt}</figcaption>}
         </figure>
+      )
+    }
+
+    {
+      p.gallery.length > 0 && (
+        <section class="gallery" aria-labelledby="gallery-title">
+          <h2 id="gallery-title" class="label">
+            Autres captures <span class="mono">({pad(p.gallery.length)})</span>
+          </h2>
+          <ul>
+            {p.gallery.map((g, i) => (
+              <li>
+                <button type="button" class="thumb" data-shot={i + offset} aria-label={`Agrandir : ${g.alt}`}>
+                  <Image src={g.image} alt="" widths={[320, 560]} sizes="(max-width: 760px) 50vw, 290px" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
       )
     }
 
@@ -107,7 +137,74 @@ const pad = (n: number) => String(n).padStart(2, '0');
       <span class="go mono" aria-hidden="true">→</span>
     </a>
   </article>
+
+  {
+    shots.length > 0 && (
+      <dialog class="lightbox" data-lightbox aria-labelledby="lb-caption">
+        <div class="lb-bar">
+          <span class="label mono" data-lb-count />
+          <button type="button" class="lb-close mono" data-lb-close>
+            Fermer <span aria-hidden="true">✕</span>
+          </button>
+        </div>
+        <figure>
+          <img data-lb-img alt="" />
+          <figcaption id="lb-caption" class="label" data-lb-cap />
+        </figure>
+        {shots.length > 1 && (
+          <div class="lb-nav">
+            <button type="button" class="btn" data-lb-step="-1">
+              <span aria-hidden="true">←</span> Précédente
+            </button>
+            <button type="button" class="btn" data-lb-step="1">
+              Suivante <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        )}
+      </dialog>
+      <script type="application/json" data-shots set:html={JSON.stringify(shots)} />
+    )
+  }
 </Base>
+
+<script>
+  // Lightbox: a click on a screenshot opens it full size; arrows switch image, Esc or a click outside closes it.
+  const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox]');
+  const data = document.querySelector('[data-shots]');
+  if (dialog && data) {
+    const shots = JSON.parse(data.textContent ?? '[]') as { src: string; alt: string }[];
+    const img = dialog.querySelector<HTMLImageElement>('[data-lb-img]')!;
+    const cap = dialog.querySelector<HTMLElement>('[data-lb-cap]')!;
+    const count = dialog.querySelector<HTMLElement>('[data-lb-count]')!;
+    let current = 0;
+    const show = (i: number) => {
+      current = (i + shots.length) % shots.length;
+      img.src = shots[current].src;
+      img.alt = shots[current].alt;
+      cap.textContent = shots[current].alt;
+      count.textContent = `${String(current + 1).padStart(2, '0')} / ${String(shots.length).padStart(2, '0')}`;
+    };
+    document.querySelectorAll<HTMLButtonElement>('[data-shot]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        show(Number(btn.dataset.shot));
+        dialog.showModal();
+      }),
+    );
+    dialog.querySelectorAll<HTMLButtonElement>('[data-lb-step]').forEach((btn) =>
+      btn.addEventListener('click', () => show(current + Number(btn.dataset.lbStep))),
+    );
+    dialog.querySelector('[data-lb-close]')?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (e) => {
+      // a click anywhere outside the image and the buttons closes it
+      if (e.target === dialog || (e.target as Element).matches('figure')) dialog.close();
+    });
+    dialog.addEventListener('keydown', (e) => {
+      if (shots.length < 2) return;
+      if (e.key === 'ArrowRight') show(current + 1);
+      if (e.key === 'ArrowLeft') show(current - 1);
+    });
+  }
+</script>
 
 <style>
   .project {
@@ -183,9 +280,131 @@ const pad = (n: number) => String(n).padStart(2, '0');
     width: 100%;
     border: 1px solid var(--rule);
   }
+  .zoom {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+  }
+  .zoom:hover :global(img),
+  .zoom:focus-visible :global(img) {
+    border-color: var(--muted);
+  }
   .cover figcaption {
     font-size: 11px;
   }
+  /* ---------- small screenshots under the cover ---------- */
+  .gallery {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: -24px;
+  }
+  .gallery ul {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .thumb {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    background: none;
+    cursor: zoom-in;
+    transition: border-color 0.15s;
+  }
+  .thumb :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+  .thumb:hover,
+  .thumb:focus-visible {
+    border-color: var(--fg);
+  }
+
+  /* ---------- lightbox ---------- */
+  .lightbox {
+    width: 100vw;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 16px var(--pad) 24px;
+    border: 0;
+    background: var(--bg);
+    color: var(--fg);
+  }
+  .lightbox[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 16px;
+  }
+  .lightbox::backdrop {
+    background: transparent;
+  }
+  .lb-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .lb-close {
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--fg);
+    background: transparent;
+    color: var(--fg);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .lb-close:hover,
+  .lb-close:focus-visible {
+    background: var(--fg);
+    color: var(--bg);
+  }
+  .lightbox figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 0;
+    margin: 0;
+  }
+  .lightbox img {
+    max-width: 100%;
+    max-height: 100%;
+    min-height: 0;
+    object-fit: contain;
+    border: 1px solid var(--rule);
+  }
+  .lightbox figcaption {
+    font-size: 11px;
+    text-align: center;
+  }
+  .lb-nav {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+  }
+  .lb-nav .btn {
+    min-width: 180px;
+  }
+
   .body {
     display: grid;
     grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
@@ -283,6 +502,15 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .next:hover .go {
     color: var(--fg);
     transform: translateX(8px);
+  }
+  @media (max-width: 760px) {
+    .gallery ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .lb-nav .btn {
+      min-width: 0;
+      flex: 1;
+    }
   }
   @media (max-width: 900px) {
     .meta {
