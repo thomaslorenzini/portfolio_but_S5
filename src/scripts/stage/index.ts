@@ -155,7 +155,7 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
   const BAR = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar')) || 56;
   const MIN_R = 20;
   const GAP = 20; // between the end of the text and the object
-  const BLEED = 0.25; // share of the object's width allowed past the right edge
+  const EDGE = 12; // between the object and the screen's right edge: the whole object always stays on screen
   const STRIP_N = Math.min(N, 3000); // enough to fill the strip's cells
   const STRIP_MS = 110; // the strip only flickers: a few frames per second
   /** Per head, measured once per layout change (not per frame): page position, height, start of the free space. */
@@ -219,8 +219,11 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
   const LEAVE_START = 8; // px between the object's top and the bar when it starts to leave
   const LEAVE_END = 0.5; // in radii: the object's middle above the bar's edge when it has left
   const EASE_RATE = 5;
-  /** The largest object that fits between the head's text and the edge (a quarter of it past the edge) and in its height. */
-  const radiusOf = (i: number) => Math.max(MIN_R, Math.min((innerWidth - freeLeft[i]) / (2 * (1 - BLEED)), slotH[i] * 0.48));
+  // an exponential ease never quite ends: below this speed (per second) it goes on at this speed, so a move always
+  // ends within about half a second
+  const MIN_SPEED = 0.8;
+  /** The largest object that fits between the head's text and the screen's edge, and in the head's height. */
+  const radiusOf = (i: number) => Math.max(MIN_R, Math.min((innerWidth - EDGE - freeLeft[i]) / 2, slotH[i] * 0.48));
   const raw: number[] = slots.map(() => 0);
   const kd: number[] = slots.map(() => 0);
   let holder = -1;
@@ -238,13 +241,20 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
       raw[i] = top + h < 0 || top > vh ? 0 : Math.min(arrive, leave);
       if (raw[i] > 0 && (best < 0 || raw[i] > raw[best])) best = i;
     });
-    // the head holding the object lets it go completely before another one gathers it: never a jump between shapes
+    // the head holding the object lets it go completely before another one gathers it: never a jump between shapes.
+    // If its object is already out of sight (under the menu bar or below the screen), nobody sees it go: it is let go
+    // at once, so a fast scroll never waits for an invisible object to spread into the strip.
+    if (holder >= 0 && holder !== best && kd[holder] > 0) {
+      const mid = slotTop[holder] - scrollY + slotH[holder] / 2, r = radiusOf(holder);
+      if (mid + r < BAR || mid - r > vh) kd[holder] = 0;
+    }
     if (holder < 0 || kd[holder] <= 0) holder = best;
     slots.forEach((_, i) => {
       const target = i === holder ? raw[i] : 0;
-      let v = !eased || reduce ? target : damp(kd[i], target, EASE_RATE, dt);
-      if (Math.abs(v - target) < 0.002) v = target;
-      kd[i] = v;
+      if (!eased || reduce) return void (kd[i] = target);
+      const gap = target - kd[i];
+      const step = Math.max(Math.abs(damp(kd[i], target, EASE_RATE, dt) - kd[i]), MIN_SPEED * dt);
+      kd[i] = Math.abs(gap) <= step ? target : kd[i] + Math.sign(gap) * step;
     });
     eased = true;
     const at = { i: -1, k: 0, x: 0, y: 0, r: MIN_R, pin: false };
