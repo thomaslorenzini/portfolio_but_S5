@@ -3,7 +3,7 @@ title: Legacy
 category: Site vitrine
 context: Stage de S4
 period: Avril à juin 2026
-team: "[TAILLE DE L’ÉQUIPE / TUTEUR]"
+team: Seul, encadré par Philippe Forestier, le gérant de la boutique
 role: J’ai conçu et développé le site
 summary: "Le site de Legacy, une boutique de vêtements pour hommes à Belfort. Je l’ai réalisé pendant mon stage de S4."
 stack: [React, Next.js, TypeScript, PostgreSQL, Framer Motion]
@@ -27,7 +27,7 @@ shape: garment
 
 ## Contexte
 
-[À COMPLÉTER : l’entreprise d’accueil, comment s’est passé le stage, comment le projet t’a été confié.]
+J’ai trouvé ce stage grâce à une offre de stage. La boutique n’avait pas encore de site, alors je l’ai fait de zéro. Je travaillais sur place, et mon tuteur était Philippe Forestier, le gérant.
 
 ## Objectif
 
@@ -35,4 +35,4 @@ La boutique voulait un site qui lui ressemble, qui la fasse apparaître sur Goog
 
 ## Ce que j’en retiens
 
-[À COMPLÉTER : ce que le stage t’a appris, techniquement et humainement.]
+C’est le premier projet pro que j’ai mené de A à Z. J’ai appris à bien choisir la stack technique avant de commencer, et à gérer les demandes d’un vrai client, ici mon tuteur.
