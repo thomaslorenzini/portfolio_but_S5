@@ -208,22 +208,46 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
   ro.observe(document.body);
   document.fonts.ready.then(layout).catch(() => {});
 
+  /*
+   * How formed the object is follows the scroll with a little delay (EASE_RATE, per second): a quick flick no longer
+   * throws it into the strip at once, the move goes on for a few tenths of a second after the finger stops (when the
+   * scroll is steady, so it is also the smoothest part on iPhone). The scroll windows are wider than before as well.
+   */
+  const ARRIVE = 0.4; // head rising from 85 % to 45 % of the screen
+  const LEAVE = 0.28; // head going up the last 28 % of the screen before the menu bar
+  const EASE_RATE = 5;
+  const raw: number[] = slots.map(() => 0);
+  const kd: number[] = slots.map(() => 0);
+  let holder = -1;
+  let eased = false;
   /** The head that holds the object (-1: none, all particles in the strip), how formed it is (0-1), and its pose. */
-  const travel = () => {
+  const travel = (dt: number) => {
     const vh = innerHeight;
-    const at = { i: -1, k: 0, x: 0, y: 0, r: MIN_R };
+    let best = -1;
     slots.forEach((_, i) => {
       const top = slotTop[i] - scrollY, h = slotH[i];
-      if (top + h < 0 || top > vh) return;
-      const arrive = clamp((0.8 * vh - top) / (0.35 * vh)); // head rising from 80 % to 45 % of the screen
-      const leave = clamp((top - BAR) / (0.15 * vh)); // head reaching the menu bar
-      const k = Math.min(arrive, leave);
-      if (k <= at.k) return;
-      // the largest object that fits between the text and the edge (a quarter of it past the edge) and in the height
-      const r = Math.max(MIN_R, Math.min((innerWidth - freeLeft[i]) / (2 * (1 - BLEED)), h * 0.48));
-      Object.assign(at, { i, k, x: freeLeft[i] + r, y: top + h / 2, r });
+      const arrive = clamp((0.85 * vh - top) / (ARRIVE * vh));
+      const leave = clamp((top - BAR) / (LEAVE * vh));
+      raw[i] = top + h < 0 || top > vh ? 0 : Math.min(arrive, leave);
+      if (raw[i] > 0 && (best < 0 || raw[i] > raw[best])) best = i;
     });
-    return at;
+    // the head holding the object lets it go completely before another one gathers it: never a jump between shapes
+    if (holder < 0 || kd[holder] <= 0) holder = best;
+    slots.forEach((_, i) => {
+      const target = i === holder ? raw[i] : 0;
+      let v = !eased || reduce ? target : damp(kd[i], target, EASE_RATE, dt);
+      if (Math.abs(v - target) < 0.002) v = target;
+      kd[i] = v;
+    });
+    eased = true;
+    const at = { i: -1, k: 0, x: 0, y: 0, r: MIN_R, pin: false };
+    if (holder < 0 || kd[holder] <= 0) return at;
+    const i = holder, top = slotTop[i] - scrollY, h = slotH[i];
+    // the largest object that fits between the text and the edge (a quarter of it past the edge) and in the height
+    const r = Math.max(MIN_R, Math.min((innerWidth - freeLeft[i]) / (2 * (1 - BLEED)), h * 0.48));
+    // the canvas (twice the screen's height, centred on the head) covers the screen only while the head's middle is on it
+    const mid = top + h / 2;
+    return Object.assign(at, { i, k: kd[i], x: freeLeft[i] + r, y: mid, r, pin: mid >= 0 && mid <= vh });
   };
 
   /**
@@ -403,7 +427,7 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
     }
     // small screens: the shape comes from the head on screen, formed out of (or spread into) the edge strip
     let edge = 0;
-    const at = docking.matches ? travel() : null;
+    const at = docking.matches ? travel(dt) : null;
     if (at) {
       hover = null;
       if (override && (at.i !== 0 || at.k < 1)) {
@@ -436,7 +460,7 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
     uniforms.uMix.value = t;
     let stripOnly = false;
     if (at) {
-      const top = place(at.i); // canvas top, in screen coordinates
+      const top = place(at.pin ? at.i : -1); // canvas top, in screen coordinates
       const left = innerWidth - W;
       // the strip, in canvas px with y up (as in the shader): a few character columns along the right edge
       uniforms.uEdge.value.set(W - 10, W - 1, H - (innerHeight - 12 - top), H - (BAR + 12 - top));
