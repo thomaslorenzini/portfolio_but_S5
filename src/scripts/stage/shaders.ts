@@ -30,8 +30,9 @@ export function buildAtlas(font: string): THREE.Texture {
  */
 const VERTEX = /* glsl */ `
   uniform mat3 uRot;
-  uniform float uScale, uMix, uBurst, uTime, uDpr, uDepthBias, uRelief;
-  uniform vec2 uRes, uCell;
+  uniform float uScale, uMix, uBurst, uTime, uDpr, uDepthBias, uRelief, uEdgeA, uEdgeB;
+  uniform vec2 uRes, uCell, uOffset;
+  uniform vec4 uEdge; // the strip along the screen's edge, in canvas px (y up): x0, x1, y0, y1
   uniform vec3 uLight;
   attribute vec3 aPosA, aNorA, aPosB, aNorB;
   attribute vec4 aRand;
@@ -46,8 +47,13 @@ const VERTEX = /* glsl */ `
     e = e * e * (3.0 - 2.0 * e);
     float fly = sin(e * 3.14159265);
     vec3 dir = normalize(aRand.yzw * 2.0 - 1.0 + vec3(0.001));
-    vec3 p = mix(aPosA, aPosB, e) + dir * fly * uBurst * (0.18 + aRand.y * 0.42);
-    vec3 n = normalize(mix(aNorA, aNorB, e) + vec3(0.0001));
+    // A or B may be "the edge": a strip along the screen's side, in screen space. The particle then blends its
+    // projected position on the other shape with its place in the strip (w = how much of it is in the strip).
+    float w = clamp(uEdgeA * (1.0 - e) + uEdgeB * e, 0.0, 1.0);
+    vec3 pa = uEdgeA > 0.5 ? aPosB : aPosA, pb = uEdgeB > 0.5 ? aPosA : aPosB;
+    vec3 na = uEdgeA > 0.5 ? aNorB : aNorA, nb = uEdgeB > 0.5 ? aNorA : aNorB;
+    vec3 p = mix(pa, pb, e) + dir * fly * uBurst * (0.18 + aRand.y * 0.42);
+    vec3 n = normalize(mix(na, nb, e) + vec3(0.0001));
 
     float zl = p.z; // local depth: embossed details (logo letters, envelope flap…) read brighter, whatever the rotation
     p = uRot * p * uScale;
@@ -56,6 +62,9 @@ const VERTEX = /* glsl */ `
     vec4 clip = projectionMatrix * viewMatrix * vec4(p, 1.0);
     vec2 ndc = clip.xy / clip.w;
     vec2 px = (ndc * 0.5 + 0.5) * uRes;
+    px += uOffset; // where the object sits on the canvas (in px from the centre)
+    vec2 strip = vec2(mix(uEdge.x, uEdge.y, aRand.w), mix(uEdge.z, uEdge.w, fract(aRand.y + aIdx * 7.31)));
+    px = mix(px, strip, w);
     px = (floor(px / uCell) + 0.5) * uCell;
     ndc = px / uRes * 2.0 - 1.0;
     gl_Position = vec4(ndc * clip.w, clip.z + uDepthBias * clip.w, clip.w);
@@ -67,8 +76,10 @@ const VERTEX = /* glsl */ `
     float g = floor(b * ${RAMP.length - 1}.0 + 0.5);
     float wild = fly * uBurst;
     if (wild > 0.18) g = floor(hash(aRand.z * 91.7 + floor(uTime * 14.0)) * ${RAMP.length}.0);
+    // in the strip, glyphs flicker slowly, dimmer than the object
+    if (w > 0.5) g = floor(hash(aRand.z * 53.1 + floor(uTime * (1.5 + aRand.x * 3.0))) * ${RAMP.length}.0);
     vGlyph = g;
-    vBright = mix(0.4 + 0.6 * b, 0.6, clamp(wild, 0.0, 1.0));
+    vBright = mix(mix(0.4 + 0.6 * b, 0.6, clamp(wild, 0.0, 1.0)), 0.35 + 0.35 * aRand.y, w);
   }
 `;
 

@@ -81,6 +81,10 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
     uDpr: { value: 1 },
     uRes: { value: new THREE.Vector2(1, 1) },
     uCell: { value: new THREE.Vector2(4.8, 8) },
+    uOffset: { value: new THREE.Vector2(0, 0) },
+    uEdge: { value: new THREE.Vector4(0, 0, 0, 0) },
+    uEdgeA: { value: 0 },
+    uEdgeB: { value: 0 },
     uLight: { value: new THREE.Vector3(-0.4, 0.5, 1).normalize() },
     uAtlas: { value: buildAtlas(MONO) },
     uColor: { value: hexToVec(accent) },
@@ -153,6 +157,63 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
   const ro = new ResizeObserver(layout);
   ro.observe(canvas);
   ro.observe(document.body);
+
+  /*
+   * ---------- small screens: the object forms in each section's margin, and rests along the screen's edge ----------
+   * The canvas is a transparent layer over the whole screen; the object is placed and sized by the shader
+   * (uOffset, uScale), so nothing is reallocated while scrolling. Each section has a `[data-slot]` head: while it is on
+   * screen the object fills the free space right of its text. As the head reaches the menu bar, the particles leave
+   * the shape and spread into a thin strip along the right edge of the screen (uEdgeA/uEdgeB in the shader); when the
+   * next head comes up they gather into its shape. Everything is driven by the scroll position: no jump.
+   */
+  const docking = matchMedia('(max-width: 1023px)');
+  const slots = chapters.map((c) => c.querySelector<HTMLElement>('[data-slot]'));
+  const BAR = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar')) || 56;
+  const MIN_R = 20;
+  const GAP = 20; // between the end of the text and the object
+  const BLEED = 0.25; // share of the object's width allowed past the right edge
+  /** Where the free space of each head starts: the right end of its actual text lines, plus a gap. */
+  let freeLeft: number[] = [];
+  const measure = () => {
+    freeLeft = slots.map((el) => {
+      let right = 0;
+      for (const child of el?.children ?? []) {
+        if (child.classList.contains('slot')) continue;
+        const range = document.createRange();
+        range.selectNodeContents(child);
+        for (const r of range.getClientRects()) if (r.width > 2) right = Math.max(right, r.right);
+      }
+      return right + GAP;
+    });
+  };
+  measure();
+  const measureRo = new ResizeObserver(measure);
+  measureRo.observe(document.body);
+  document.fonts.ready.then(measure).catch(() => {});
+
+  /** The head that holds the object (-1: none, all particles in the strip), how formed it is (0-1), and its pose. */
+  const travel = () => {
+    const vh = innerHeight;
+    const at = { i: -1, k: 0, x: 0, y: 0, r: MIN_R };
+    slots.forEach((el, i) => {
+      if (!el) return;
+      const b = el.getBoundingClientRect();
+      if (b.bottom < 0 || b.top > vh) return;
+      const arrive = clamp((0.8 * vh - b.top) / (0.35 * vh)); // head rising from 80 % to 45 % of the screen
+      const leave = clamp((b.top - BAR) / (0.15 * vh)); // head reaching the menu bar
+      const k = Math.min(arrive, leave);
+      if (k <= at.k) return;
+      // the largest object that fits between the text and the edge (a quarter of it past the edge) and in the height
+      const r = Math.max(MIN_R, Math.min((W - freeLeft[i]) / (2 * (1 - BLEED)), b.height * 0.48));
+      Object.assign(at, { i, k, x: freeLeft[i] + r, y: b.top + b.height / 2, r });
+    });
+    return at;
+  };
+  /** The strip along the right edge, in canvas px with y up (as in the shader): a few character columns wide. */
+  const setStrip = () => {
+    const vh = innerHeight;
+    uniforms.uEdge.value.set(W - 10, W - 1, H - vh + 12, H - BAR - 12);
+  };
 
   /** Scroll -> a continuous chapter position: 2.4 means 40 % of the way from chapter 2's shape to chapter 3's. */
   const chapterPosition = () => {
@@ -300,6 +361,25 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
         }
       }
     }
+    // small screens: the shape comes from the head on screen, formed out of (or spread into) the edge strip
+    let edge = 0;
+    const at = docking.matches ? travel() : null;
+    if (at) {
+      hover = null;
+      if (override && (at.i !== 0 || at.k < 1)) {
+        shapes[0] = override.to;
+        override = null;
+      }
+      if (!override) {
+        const id = shapes[Math.max(at.i, 0)];
+        a = b = shape(id);
+        cfgA = cfgB = SHAPES[id];
+        edge = at.k < 1 ? 1 : 0;
+        t = at.k < 1 ? at.k : 0;
+      }
+    }
+    uniforms.uEdgeA.value = edge;
+    uniforms.uEdgeB.value = at && at.i < 0 ? 1 : 0;
     setPair(a, b);
     Object.assign(shown, { a, b, cfgA, cfgB, t });
     const k = smooth(t);
@@ -314,7 +394,16 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
     euler.set(lerp(cfgA.tilt, cfgB.tilt, k) + tilt.pitch, lerpAngle(yawOf(cfgA, time), yawOf(cfgB, time), k) + tilt.yaw, 0);
     uniforms.uRot.value.setFromMatrix4(rot.makeRotationFromEuler(euler));
     uniforms.uMix.value = t;
-    uniforms.uScale.value = scale;
+    if (at) {
+      setStrip();
+      if (at.i >= 0) {
+        uniforms.uOffset.value.set(at.x - W / 2, H / 2 - at.y);
+        uniforms.uScale.value = (at.r * camera.position.z) / focal;
+      }
+    } else {
+      uniforms.uOffset.value.set(0, 0);
+      uniforms.uScale.value = scale;
+    }
     uniforms.uOpacity.value = 1 - 0.25 * Math.sin(Math.PI * k);
     uniforms.uRelief.value = lerp(cfgA.relief, cfgB.relief, k);
     uniforms.uTime.value = time;
@@ -384,6 +473,7 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
       document.removeEventListener('visibilitychange', onVisibility);
       ro.disconnect();
       seen.disconnect();
+      measureRo.disconnect();
       geo.dispose();
       depth.dispose();
       color.dispose();

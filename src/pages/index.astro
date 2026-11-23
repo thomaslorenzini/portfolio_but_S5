@@ -33,7 +33,7 @@ const CHAPTERS = 6;
 
         <div class="hero-main">
           <h1 id="hero-title">Thomas<br />Lorenzini</h1>
-          <div class="hero-row">
+          <div class="hero-row" data-slot>
             <p class="lead">
               Étudiant en 3<sup>e</sup> année de BUT Informatique. Je fais surtout du développement web, aussi bien le front que le back.
             </p>
@@ -66,8 +66,10 @@ const CHAPTERS = 6;
 
       <!-- ============ À PROPOS ============ -->
       <section id="a-propos" class="chapter" data-chapter data-shape="mug" data-fig="Tasse de café" aria-labelledby="about-title">
-        <Kicker num="01" text="À propos" />
-        <h2 id="about-title">Qui je suis</h2>
+        <header class="head" data-slot>
+          <Kicker num="01" text="À propos" />
+          <h2 id="about-title">Qui je suis</h2>
+        </header>
         <div class="prose">
           <p>
             Je m’appelle Thomas, j’ai 20 ans et je suis en 3<sup>e</sup> année de <strong>BUT Informatique</strong> à {SITE.school}.
@@ -106,8 +108,10 @@ const CHAPTERS = 6;
 
       <!-- ============ PROJETS ============ -->
       <section id="projets" class="chapter" data-chapter data-shape="browser" data-fig="Navigateur" aria-labelledby="projects-title">
-        <Kicker num="02" text="Projets" />
-        <h2 id="projects-title">Mes projets</h2>
+        <header class="head" data-slot>
+          <Kicker num="02" text="Projets" />
+          <h2 id="projects-title">Mes projets</h2>
+        </header>
         <p class="intro">Mon stage de S4, un projet fait en équipe à l’IUT et une mission en freelance. Cliquez sur un projet pour voir le détail.</p>
 
         <ol class="rows projects">
@@ -151,8 +155,10 @@ const CHAPTERS = 6;
 
       <!-- ============ COMPÉTENCES ============ -->
       <section id="competences" class="chapter" data-chapter data-shape="code" data-fig="Code &lt;/&gt;" aria-labelledby="skills-title">
-        <Kicker num="03" text="Compétences" />
-        <h2 id="skills-title">Compétences</h2>
+        <header class="head" data-slot>
+          <Kicker num="03" text="Compétences" />
+          <h2 id="skills-title">Compétences</h2>
+        </header>
         <p class="intro">Les langages et outils que j’utilise, avec les projets sur lesquels je m’en suis servi.</p>
 
         <div class="rows skills" role="list">
@@ -174,8 +180,10 @@ const CHAPTERS = 6;
 
       <!-- ============ PARCOURS ============ -->
       <section id="parcours" class="chapter" data-chapter data-shape="cap" data-fig="Toque" aria-labelledby="path-title">
-        <Kicker num="04" text="Parcours" />
-        <h2 id="path-title">Parcours</h2>
+        <header class="head" data-slot>
+          <Kicker num="04" text="Parcours" />
+          <h2 id="path-title">Parcours</h2>
+        </header>
 
         <ol class="rows timeline">
           {
@@ -206,8 +214,10 @@ const CHAPTERS = 6;
 
       <!-- ============ CONTACT ============ -->
       <section id="contact" class="chapter" data-chapter data-shape="envelope" data-fig="Enveloppe" aria-labelledby="contact-title">
-        <Kicker num="05" text="Contact" />
-        <h2 id="contact-title">Me contacter</h2>
+        <header class="head" data-slot>
+          <Kicker num="05" text="Contact" />
+          <h2 id="contact-title">Me contacter</h2>
+        </header>
         <p class="intro">Pour une offre de stage ou une simple question, vous pouvez m’écrire avec ce formulaire. Je réponds à tous les messages.</p>
 
         <!-- Opens the visitor's own mail app with the message ready to send: no server, no third-party service.
@@ -293,24 +303,6 @@ const CHAPTERS = 6;
   const idle = (cb: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(cb, { timeout: 1200 }) : setTimeout(cb, 200));
   if (document.readyState === 'complete') idle(boot);
   else addEventListener('load', () => idle(boot), { once: true });
-
-  // ---------- below 1024px, the viewer sits on the hero row, in its right margin (see the CSS) ----------
-  const split = document.querySelector<HTMLElement>('.split');
-  const row = document.querySelector<HTMLElement>('.hero-row');
-  const small = matchMedia('(max-width: 1023px)');
-  const placeViewer = () => {
-    if (!split || !row || !small.matches) return;
-    const r = row.getBoundingClientRect();
-    split.style.setProperty('--row-y', `${r.top - split.getBoundingClientRect().top}px`);
-    split.style.setProperty('--row-h', `${r.height}px`);
-  };
-  placeViewer();
-  if (split && row) {
-    const ro = new ResizeObserver(placeViewer);
-    ro.observe(split);
-    ro.observe(row);
-  }
-  small.addEventListener('change', placeViewer);
 
   // ---------- viewer labels + current section in the menu ----------
   const chapters = [...document.querySelectorAll<HTMLElement>('[data-chapter]')];
@@ -892,30 +884,30 @@ const CHAPTERS = 6;
   .slot {
     display: none;
   }
+  .head {
+    display: contents;
+  }
 
   /*
-   * ---------- below 1024px: the object sits in the hero's right margin and runs off the edge ----------
-   * The viewer is placed over `.slot` (its position is measured by the page script) and extends past the screen's
-   * right edge, where `.split` clips it. It scrolls away with the hero: nothing stays stuck over the text.
+   * ---------- below 1024px: the object forms in each section's margin ----------
+   * Each section head (`[data-slot]`) leaves free space right of its text. The viewer becomes a transparent layer over
+   * the whole screen and the stage places the object itself: in the head on screen, or, between two heads, spread
+   * into a thin strip of characters along the right edge. Text never sits under it.
    */
   @media (max-width: 1023px) {
     .split {
-      position: relative;
       grid-template-columns: minmax(0, 1fr);
-      overflow-x: clip;
     }
-    /*
-     * A square as tall as the hero row, pushed past the right edge: the object (radius 0.4 × the side) is centred
-     * 0.12 × the side inside the screen, so about a third of it runs off, and its left edge stays clear of the text.
-     */
     .viewer {
-      position: absolute;
-      top: var(--row-y, 0px);
-      left: calc(100% - 0.62 * var(--row-h, 0px));
-      width: var(--row-h, 0px);
-      height: var(--row-h, 0px);
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 40; /* under the menu bar */
+      height: 100lvh;
       border-right: 0;
       pointer-events: none;
+    }
+    :global(html:has(.menu[open])) .viewer {
+      visibility: hidden;
     }
     .poster,
     .hud,
@@ -936,6 +928,17 @@ const CHAPTERS = 6;
     }
     .slot {
       display: block;
+    }
+    /* the object fills the space right of the actual text (measured by the stage), so the text only needs a cap */
+    .head {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 20px;
+      min-height: 220px;
+    }
+    .head > * {
+      max-width: 62%;
     }
     .chapter {
       min-height: 0;
