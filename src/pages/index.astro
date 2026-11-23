@@ -906,15 +906,28 @@ const CHAPTERS = 6;
    */
   @media (max-width: 1023px) {
     .split {
+      position: relative;
       grid-template-columns: minmax(0, 1fr);
     }
+    /*
+     * A band on the right of the screen, wide enough for the free space of every head (their text is capped at 62 %).
+     * Its size is fixed here: changing it from script would count as a layout shift. The stage pins it on the page
+     * around the head that holds the object (it then scrolls natively with the text), or fixes it to the screen
+     * (`.on-screen`) while the particles rest in the strip along the edge.
+     */
     .viewer {
-      position: fixed;
-      inset: 0 0 auto;
+      position: absolute;
+      top: 0;
+      right: 0;
       z-index: 40; /* under the menu bar */
-      height: 100lvh;
+      width: 72%;
+      height: 200lvh; /* covers the screen wherever the head it is pinned around sits */
       border-right: 0;
       pointer-events: none;
+      will-change: transform;
+    }
+    .viewer:global(.on-screen) {
+      position: fixed;
     }
     :global(html:has(.menu[open])) .viewer {
       visibility: hidden;
