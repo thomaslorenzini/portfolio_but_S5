@@ -340,8 +340,15 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
     cancelAnimationFrame(raf);
     raf = 0;
   };
-  const onVisibility = () => (document.hidden ? stop() : start());
+  // no frames while the tab is hidden or the canvas is off screen (on small screens it scrolls away with the hero)
+  let inView = true;
+  const onVisibility = () => (document.hidden || !inView ? stop() : start());
   document.addEventListener('visibilitychange', onVisibility);
+  const seen = new IntersectionObserver(([e]) => {
+    inView = e.isIntersecting;
+    onVisibility();
+  });
+  seen.observe(canvas);
   canvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
     stop();
@@ -376,6 +383,7 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
       removeEventListener('pointermove', onMove);
       document.removeEventListener('visibilitychange', onVisibility);
       ro.disconnect();
+      seen.disconnect();
       geo.dispose();
       depth.dispose();
       color.dispose();

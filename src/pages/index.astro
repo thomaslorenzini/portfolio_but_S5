@@ -33,9 +33,13 @@ const CHAPTERS = 6;
 
         <div class="hero-main">
           <h1 id="hero-title">Thomas<br />Lorenzini</h1>
-          <p class="lead">
-            Étudiant en 3<sup>e</sup> année de BUT Informatique. Je fais surtout du développement web, aussi bien le front que le back.
-          </p>
+          <div class="hero-row">
+            <p class="lead">
+              Étudiant en 3<sup>e</sup> année de BUT Informatique. Je fais surtout du développement web, aussi bien le front que le back.
+            </p>
+            <!-- below 1024px this empty column keeps the text narrow; the ASCII viewer is drawn over it (never under text) -->
+            <span class="slot" aria-hidden="true"></span>
+          </div>
           <div class="ctas">
             <a href="#projets" class="btn solid">Voir mes projets <span aria-hidden="true">↓</span></a>
             <a href="/cv.pdf" class="btn" download="CV-Thomas-Lorenzini.pdf">Mon CV (PDF) <span aria-hidden="true">↓</span></a>
@@ -289,6 +293,24 @@ const CHAPTERS = 6;
   const idle = (cb: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(cb, { timeout: 1200 }) : setTimeout(cb, 200));
   if (document.readyState === 'complete') idle(boot);
   else addEventListener('load', () => idle(boot), { once: true });
+
+  // ---------- below 1024px, the viewer sits on the hero row, in its right margin (see the CSS) ----------
+  const split = document.querySelector<HTMLElement>('.split');
+  const row = document.querySelector<HTMLElement>('.hero-row');
+  const small = matchMedia('(max-width: 1023px)');
+  const placeViewer = () => {
+    if (!split || !row || !small.matches) return;
+    const r = row.getBoundingClientRect();
+    split.style.setProperty('--row-y', `${r.top - split.getBoundingClientRect().top}px`);
+    split.style.setProperty('--row-h', `${r.height}px`);
+  };
+  placeViewer();
+  if (split && row) {
+    const ro = new ResizeObserver(placeViewer);
+    ro.observe(split);
+    ro.observe(row);
+  }
+  small.addEventListener('change', placeViewer);
 
   // ---------- viewer labels + current section in the menu ----------
   const chapters = [...document.querySelectorAll<HTMLElement>('[data-chapter]')];
@@ -867,35 +889,53 @@ const CHAPTERS = 6;
     border-color: var(--fg);
   }
 
-  /* ---------- below 1024px: the viewer becomes a sticky band above the text ---------- */
+  .slot {
+    display: none;
+  }
+
+  /*
+   * ---------- below 1024px: the object sits in the hero's right margin and runs off the edge ----------
+   * The viewer is placed over `.slot` (its position is measured by the page script) and extends past the screen's
+   * right edge, where `.split` clips it. It scrolls away with the hero: nothing stays stuck over the text.
+   */
   @media (max-width: 1023px) {
     .split {
+      position: relative;
       grid-template-columns: minmax(0, 1fr);
+      overflow-x: clip;
     }
+    /*
+     * A square as tall as the hero row, pushed past the right edge: the object (radius 0.4 × the side) is centred
+     * 0.12 × the side inside the screen, so about a third of it runs off, and its left edge stays clear of the text.
+     */
     .viewer {
-      z-index: 10;
-      height: 34svh;
-      background: var(--bg);
+      position: absolute;
+      top: var(--row-y, 0px);
+      left: calc(100% - 0.62 * var(--row-h, 0px));
+      width: var(--row-h, 0px);
+      height: var(--row-h, 0px);
       border-right: 0;
-      border-bottom: 1px solid var(--rule);
+      pointer-events: none;
     }
     .poster,
-    .bottom-left,
+    .hud,
     .corner {
       display: none;
     }
-    .hud {
-      font-size: 10px;
+    .hero-row {
+      display: grid;
+      grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+      gap: 16px;
+      min-height: 300px;
+      padding: 20px 0;
+      border-block: 1px solid var(--rule);
     }
-    .top-left,
-    .top-right {
-      top: 14px;
+    .hero-row .lead {
+      font-size: 16px;
+      line-height: 1.55;
     }
-    .top-left {
-      left: 16px;
-    }
-    .top-right {
-      right: 16px;
+    .slot {
+      display: block;
     }
     .chapter {
       min-height: 0;
