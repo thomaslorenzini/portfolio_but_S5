@@ -214,8 +214,13 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
    * scroll is steady, so it is also the smoothest part on iPhone). The scroll windows are wider than before as well.
    */
   const ARRIVE = 0.4; // head rising from 85 % to 45 % of the screen
-  const LEAVE = 0.28; // head going up the last 28 % of the screen before the menu bar
+  // The object stays whole until its top touches the menu bar, then spreads into the strip while it slides under the
+  // bar: done when its middle is half a radius above the bar's edge. Measured on the object itself, so on every screen.
+  const LEAVE_START = 8; // px between the object's top and the bar when it starts to leave
+  const LEAVE_END = 0.5; // in radii: the object's middle above the bar's edge when it has left
   const EASE_RATE = 5;
+  /** The largest object that fits between the head's text and the edge (a quarter of it past the edge) and in its height. */
+  const radiusOf = (i: number) => Math.max(MIN_R, Math.min((innerWidth - freeLeft[i]) / (2 * (1 - BLEED)), slotH[i] * 0.48));
   const raw: number[] = slots.map(() => 0);
   const kd: number[] = slots.map(() => 0);
   let holder = -1;
@@ -227,7 +232,9 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
     slots.forEach((_, i) => {
       const top = slotTop[i] - scrollY, h = slotH[i];
       const arrive = clamp((0.85 * vh - top) / (ARRIVE * vh));
-      const leave = clamp((top - BAR) / (LEAVE * vh));
+      const r = radiusOf(i), mid = top + h / 2;
+      const from = BAR + LEAVE_START + r, to = BAR - LEAVE_END * r; // where the object's middle starts / ends leaving
+      const leave = clamp((mid - to) / (from - to));
       raw[i] = top + h < 0 || top > vh ? 0 : Math.min(arrive, leave);
       if (raw[i] > 0 && (best < 0 || raw[i] > raw[best])) best = i;
     });
@@ -243,11 +250,10 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
     const at = { i: -1, k: 0, x: 0, y: 0, r: MIN_R, pin: false };
     if (holder < 0 || kd[holder] <= 0) return at;
     const i = holder, top = slotTop[i] - scrollY, h = slotH[i];
-    // the largest object that fits between the text and the edge (a quarter of it past the edge) and in the height
-    const r = Math.max(MIN_R, Math.min((innerWidth - freeLeft[i]) / (2 * (1 - BLEED)), h * 0.48));
-    // the canvas (twice the screen's height, centred on the head) covers the screen only while the head's middle is on it
-    const mid = top + h / 2;
-    return Object.assign(at, { i, k: kd[i], x: freeLeft[i] + r, y: mid, r, pin: mid >= 0 && mid <= vh });
+    const r = radiusOf(i), mid = top + h / 2;
+    // the canvas (centred on the head, H tall) covers the whole screen only while the head's middle stays this close
+    const pin = mid >= vh - H / 2 && mid <= H / 2;
+    return Object.assign(at, { i, k: kd[i], x: freeLeft[i] + r, y: mid, r, pin });
   };
 
   /**
