@@ -221,8 +221,8 @@ const CHAPTERS = 6;
         <p class="intro">Pour une offre de stage ou une simple question, vous pouvez m’écrire avec ce formulaire. Je réponds à tous les messages.</p>
 
         <!-- Opens the visitor's own mail app with the message ready to send: no server, no third-party service.
-             Without JavaScript the browser builds the mailto link itself from the "subject" and "body" fields. -->
-        <form class="form" method="get" action={`mailto:${SITE.email}`} data-contact-form>
+             No mailto: in "action" on purpose: Lighthouse flags it as an insecure form target. -->
+        <form class="form" data-contact-form data-to={SITE.email}>
           <div class="field">
             <label for="f-name" class="label">Nom</label>
             <input id="f-name" name="name" type="text" autocomplete="name" required maxlength="100" />
@@ -289,8 +289,18 @@ const CHAPTERS = 6;
 
   // ---------- the ASCII stage, loaded after the page ----------
   const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  // Without a graphics card, WebGL runs on the CPU (SwiftShader, llvmpipe…): 56 000 particles would make the page sluggish,
+  // so the static ASCII poster stays instead. Checked before downloading Three.js.
+  const softwareGL = () => {
+    const gl = document.createElement('canvas').getContext('webgl2') ?? document.createElement('canvas').getContext('webgl');
+    if (!gl) return true;
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+  };
   const boot = async () => {
-    if (!canvas || conn?.saveData) return root.classList.add('stage-off');
+    if (!canvas || conn?.saveData || softwareGL()) return root.classList.add('stage-off');
     try {
       const { mountStage } = await import('../scripts/stage');
       const accent = getComputedStyle(root).getPropertyValue('--accent').trim() || '#f2a03d';
@@ -386,11 +396,11 @@ const CHAPTERS = 6;
     const name = String(data.get('name') ?? '').trim();
     const subject = String(data.get('subject') ?? '').trim() || `Message de ${name} via le portfolio`;
     const body = `${String(data.get('body') ?? '').trim()}\n\n${name}`;
-    const to = form.getAttribute('action') ?? '';
-    location.href = `${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const to = form.dataset.to ?? '';
+    location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     if (status) {
       status.dataset.state = 'ok';
-      status.textContent = `Votre messagerie devrait s’ouvrir. Si rien ne s’ouvre, écrivez-moi à ${to.replace('mailto:', '')}.`;
+      status.textContent = `Votre messagerie devrait s’ouvrir. Si rien ne s’ouvre, écrivez-moi à ${to}.`;
     }
   });
 </script>
