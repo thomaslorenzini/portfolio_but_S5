@@ -41,7 +41,7 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const small = matchMedia('(max-width: 1023px)').matches;
   // fine characters need many particles: every visible cell of the surface must get at least one
-  const N = small ? 24000 : 56000;
+  const N = small ? 16000 : 56000;
 
   await document.fonts.load(`500 64px ${MONO}`).catch(() => {});
   await yieldTask();
@@ -132,10 +132,57 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
   };
   setTimeout(() => idle(prepareNext), 2500);
 
-  // ---------- layout: the canvas fills its panel ----------
+  /*
+   * ---------- small screens: the object forms in each section's margin, and rests along the screen's edge ----------
+   * Each section has a `[data-slot]` head: while it is on screen the object fills the free space right of its text.
+   * As the head reaches the menu bar, the particles leave the shape and spread into a thin strip along the right edge
+   * of the screen (uEdgeA/uEdgeB in the shader); when the next head comes up they gather into its shape. Everything is
+   * driven by the scroll position: no jump.
+   *
+   * Smoothness on phones: the page scrolls on the compositor (120 Hz on recent iPhones) while drawing follows
+   * requestAnimationFrame (60 Hz in Safari), so anything placed from the scroll position by script trails the text.
+   * Hence the canvas (the right 72 % of the screen, twice as tall as it) has two places:
+   * - while a head holds (or is gathering) the object, the canvas is pinned ON THE PAGE, centred on that head: it
+   *   scrolls natively with the text, and the shape is drawn at a fixed spot inside it (only the particles still in the
+   *   strip or on their way depend on the scroll; the canvas is tall enough to cover the whole screen meanwhile);
+   * - with only the strip left, the canvas is fixed to the screen and redrawn a few times a second, with a fraction of
+   *   the particles and no depth pass.
+   */
+  const docking = matchMedia('(max-width: 1023px)');
+  const viewer = canvas.parentElement as HTMLElement;
+  const split = viewer.parentElement as HTMLElement;
+  const slots = chapters.map((c) => c.querySelector<HTMLElement>('[data-slot]'));
+  const BAR = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar')) || 56;
+  const MIN_R = 20;
+  const GAP = 20; // between the end of the text and the object
+  const BLEED = 0.25; // share of the object's width allowed past the right edge
+  const STRIP_N = Math.min(N, 3000); // enough to fill the strip's cells
+  const STRIP_MS = 110; // the strip only flickers: a few frames per second
+  /** Per head, measured once per layout change (not per frame): page position, height, start of the free space. */
+  let slotTop: number[] = [], slotH: number[] = [], freeLeft: number[] = [], splitTop = 0;
+  const measure = () => {
+    const sy = scrollY;
+    splitTop = split.getBoundingClientRect().top + sy;
+    slots.forEach((el, i) => {
+      const b = el?.getBoundingClientRect();
+      slotTop[i] = b ? b.top + sy : -1e9;
+      slotH[i] = b?.height ?? 0;
+      let right = 0; // the right end of the head's actual text lines
+      for (const child of el?.children ?? []) {
+        if (child.classList.contains('slot')) continue;
+        const range = document.createRange();
+        range.selectNodeContents(child);
+        for (const r of range.getClientRects()) if (r.width > 2) right = Math.max(right, r.right);
+      }
+      freeLeft[i] = right + GAP;
+    });
+  };
+
+  // ---------- layout: the canvas fills its panel (large screens) or a band on the right (small screens) ----------
   let W = 1, H = 1, focal = 1, scale = 1, radiusPx = 1;
   let tops: number[] = [];
   const layout = () => {
+    measure();
     const r = canvas.getBoundingClientRect();
     W = Math.max(1, r.width);
     H = Math.max(1, r.height);
@@ -152,67 +199,58 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
     uniforms.uRes.value.set(W, H);
     uniforms.uDpr.value = dpr;
     tops = chapters.map((c) => c.getBoundingClientRect().top + scrollY);
+    placed = ''; // re-place the canvas with the new measures
   };
+  let placed = '';
   layout();
   const ro = new ResizeObserver(layout);
   ro.observe(canvas);
   ro.observe(document.body);
-
-  /*
-   * ---------- small screens: the object forms in each section's margin, and rests along the screen's edge ----------
-   * The canvas is a transparent layer over the whole screen; the object is placed and sized by the shader
-   * (uOffset, uScale), so nothing is reallocated while scrolling. Each section has a `[data-slot]` head: while it is on
-   * screen the object fills the free space right of its text. As the head reaches the menu bar, the particles leave
-   * the shape and spread into a thin strip along the right edge of the screen (uEdgeA/uEdgeB in the shader); when the
-   * next head comes up they gather into its shape. Everything is driven by the scroll position: no jump.
-   */
-  const docking = matchMedia('(max-width: 1023px)');
-  const slots = chapters.map((c) => c.querySelector<HTMLElement>('[data-slot]'));
-  const BAR = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar')) || 56;
-  const MIN_R = 20;
-  const GAP = 20; // between the end of the text and the object
-  const BLEED = 0.25; // share of the object's width allowed past the right edge
-  /** Where the free space of each head starts: the right end of its actual text lines, plus a gap. */
-  let freeLeft: number[] = [];
-  const measure = () => {
-    freeLeft = slots.map((el) => {
-      let right = 0;
-      for (const child of el?.children ?? []) {
-        if (child.classList.contains('slot')) continue;
-        const range = document.createRange();
-        range.selectNodeContents(child);
-        for (const r of range.getClientRects()) if (r.width > 2) right = Math.max(right, r.right);
-      }
-      return right + GAP;
-    });
-  };
-  measure();
-  const measureRo = new ResizeObserver(measure);
-  measureRo.observe(document.body);
-  document.fonts.ready.then(measure).catch(() => {});
+  document.fonts.ready.then(layout).catch(() => {});
 
   /** The head that holds the object (-1: none, all particles in the strip), how formed it is (0-1), and its pose. */
   const travel = () => {
     const vh = innerHeight;
     const at = { i: -1, k: 0, x: 0, y: 0, r: MIN_R };
-    slots.forEach((el, i) => {
-      if (!el) return;
-      const b = el.getBoundingClientRect();
-      if (b.bottom < 0 || b.top > vh) return;
-      const arrive = clamp((0.8 * vh - b.top) / (0.35 * vh)); // head rising from 80 % to 45 % of the screen
-      const leave = clamp((b.top - BAR) / (0.15 * vh)); // head reaching the menu bar
+    slots.forEach((_, i) => {
+      const top = slotTop[i] - scrollY, h = slotH[i];
+      if (top + h < 0 || top > vh) return;
+      const arrive = clamp((0.8 * vh - top) / (0.35 * vh)); // head rising from 80 % to 45 % of the screen
+      const leave = clamp((top - BAR) / (0.15 * vh)); // head reaching the menu bar
       const k = Math.min(arrive, leave);
       if (k <= at.k) return;
       // the largest object that fits between the text and the edge (a quarter of it past the edge) and in the height
-      const r = Math.max(MIN_R, Math.min((W - freeLeft[i]) / (2 * (1 - BLEED)), b.height * 0.48));
-      Object.assign(at, { i, k, x: freeLeft[i] + r, y: b.top + b.height / 2, r });
+      const r = Math.max(MIN_R, Math.min((innerWidth - freeLeft[i]) / (2 * (1 - BLEED)), h * 0.48));
+      Object.assign(at, { i, k, x: freeLeft[i] + r, y: top + h / 2, r });
     });
     return at;
   };
-  /** The strip along the right edge, in canvas px with y up (as in the shader): a few character columns wide. */
-  const setStrip = () => {
-    const vh = innerHeight;
-    uniforms.uEdge.value.set(W - 10, W - 1, H - vh + 12, H - BAR - 12);
+
+  /**
+   * Puts the canvas on the page around a landed head, or fixes it to the screen. Returns the canvas's top in screen
+   * coordinates, to convert screen positions into canvas positions.
+   */
+  let anchorY = 0;
+  const place = (landedOn: number) => {
+    const mode = landedOn >= 0 ? `head-${landedOn}` : 'screen';
+    if (mode !== placed) {
+      placed = mode;
+      if (landedOn >= 0) {
+        anchorY = slotTop[landedOn] + slotH[landedOn] / 2 - H / 2;
+        viewer.classList.remove('on-screen');
+        viewer.style.transform = `translate3d(0, ${anchorY - splitTop}px, 0)`;
+      } else {
+        viewer.classList.add('on-screen');
+        viewer.style.transform = '';
+      }
+    }
+    return landedOn >= 0 ? anchorY - scrollY : 0;
+  };
+  const unplace = () => {
+    if (!placed) return;
+    placed = '';
+    viewer.classList.remove('on-screen');
+    viewer.style.transform = '';
   };
 
   /** Scroll -> a continuous chapter position: 2.4 means 40 % of the way from chapter 2's shape to chapter 3's. */
@@ -254,6 +292,8 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
   let last = performance.now();
   let raf = 0;
   let readyFlag = false;
+  let lastDraw = 0;
+  let wasStripOnly = false;
   const rot = new THREE.Matrix4();
   const euler = new THREE.Euler(0, 0, 0, 'XYZ');
   const yawOf = (cfg: ShapeConfig, t: number) => (cfg.spin === 'full' ? wrap(spin) : cfg.yaw + (reduce ? 0 : Math.sin(t * 0.5) * 0.3));
@@ -394,13 +434,19 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
     euler.set(lerp(cfgA.tilt, cfgB.tilt, k) + tilt.pitch, lerpAngle(yawOf(cfgA, time), yawOf(cfgB, time), k) + tilt.yaw, 0);
     uniforms.uRot.value.setFromMatrix4(rot.makeRotationFromEuler(euler));
     uniforms.uMix.value = t;
+    let stripOnly = false;
     if (at) {
-      setStrip();
+      const top = place(at.i); // canvas top, in screen coordinates
+      const left = innerWidth - W;
+      // the strip, in canvas px with y up (as in the shader): a few character columns along the right edge
+      uniforms.uEdge.value.set(W - 10, W - 1, H - (innerHeight - 12 - top), H - (BAR + 12 - top));
       if (at.i >= 0) {
-        uniforms.uOffset.value.set(at.x - W / 2, H / 2 - at.y);
+        uniforms.uOffset.value.set(at.x - left - W / 2, H / 2 - (at.y - top));
         uniforms.uScale.value = (at.r * camera.position.z) / focal;
       }
+      stripOnly = at.i < 0;
     } else {
+      unplace();
       uniforms.uOffset.value.set(0, 0);
       uniforms.uScale.value = scale;
     }
@@ -409,6 +455,12 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
     uniforms.uTime.value = time;
     uniforms.uLight.value.set(tilt.lx, tilt.ly, 1).normalize();
 
+    // with only the strip on screen, a few frames per second are enough, with fewer particles and no depth pass
+    if (stripOnly && wasStripOnly && now - lastDraw < STRIP_MS) return;
+    wasStripOnly = stripOnly;
+    lastDraw = now;
+    geo.setDrawRange(0, stripOnly ? STRIP_N : N);
+    depthPts.visible = !stripOnly;
     renderer.render(scene, camera);
     if (import.meta.env.DEV) {
       const dbg = ((window as unknown as { __stage?: Record<string, unknown> }).__stage ??= {});
@@ -429,9 +481,10 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
     cancelAnimationFrame(raf);
     raf = 0;
   };
-  // no frames while the tab is hidden or the canvas is off screen (on small screens it scrolls away with the hero)
+  // no frames while the tab is hidden or the panel is off screen (on small screens the loop places the canvas itself,
+  // so it must keep running)
   let inView = true;
-  const onVisibility = () => (document.hidden || !inView ? stop() : start());
+  const onVisibility = () => (document.hidden || (!inView && !docking.matches) ? stop() : start());
   document.addEventListener('visibilitychange', onVisibility);
   const seen = new IntersectionObserver(([e]) => {
     inView = e.isIntersecting;
@@ -473,7 +526,6 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
       document.removeEventListener('visibilitychange', onVisibility);
       ro.disconnect();
       seen.disconnect();
-      measureRo.disconnect();
       geo.dispose();
       depth.dispose();
       color.dispose();
