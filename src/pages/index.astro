@@ -72,22 +72,14 @@ const CHAPTERS = 6;
         </header>
         <div class="prose">
           <p>
-            Je m’appelle Thomas, j’ai 20 ans et je suis en 3<sup>e</sup> année de <strong>BUT Informatique</strong> à {SITE.school}.
+            J’ai 20 ans et je suis en 3<sup>e</sup> année de <strong>BUT Informatique</strong> à {SITE.school}. J’ai déjà travaillé
+            sur de vrais projets : le site de la boutique Legacy en stage, et des missions en freelance.
           </p>
           <p>
-            En plus des cours, j’ai déjà travaillé sur de vrais projets : le site de la boutique Legacy pendant mon stage de S4, et des
-            programmes pour des clients en freelance, sur Fiverr ou en direct. Je suis en micro-entreprise depuis avril 2026.
+            Je fais attention aux détails, dans le code comme dans les animations. J’utilise l’IA pour les tâches répétitives, mais c’est
+            moi qui décide et qui relis. Je suis l’actualité du web sur <a href="/veille">ma page Veille</a>.
           </p>
-          <p>
-            Je fais attention aux détails. Il m’arrive de refaire plusieurs fois une petite animation tant qu’elle ne me plaît pas, et
-            c’est pareil pour le code.
-          </p>
-          <p>
-            J’utilise l’IA tous les jours pour les tâches longues ou répétitives, mais c’est moi qui prends les décisions et qui relis
-            ce qui est produit. J’essaie aussi de suivre ce qui se passe dans le web, je note ce que je retiens sur{' '}
-            <a href="/veille">ma page Veille</a>.
-          </p>
-          <p>En dehors de l’informatique, je fais du ski depuis 2010, de la photo, et je joue aux jeux vidéo. Je parle anglais (niveau B2).</p>
+          <p class="aside">Ski depuis 2010, photo, jeux vidéo. Anglais B2.</p>
         </div>
 
         <h3 class="sub label">Ma façon de travailler</h3>
@@ -112,7 +104,6 @@ const CHAPTERS = 6;
           <Kicker num="02" text="Projets" />
           <h2 id="projects-title">Mes projets</h2>
         </header>
-        <p class="intro">Mon stage de S4, un projet fait en équipe à l’IUT et une mission en freelance. Cliquez sur un projet pour voir le détail.</p>
 
         <ol class="rows projects">
           {
@@ -159,7 +150,6 @@ const CHAPTERS = 6;
           <Kicker num="03" text="Compétences" />
           <h2 id="skills-title">Compétences</h2>
         </header>
-        <p class="intro">Les langages et outils que j’utilise, avec les projets sur lesquels je m’en suis servi.</p>
 
         <div class="rows skills" role="list">
           {
@@ -218,18 +208,14 @@ const CHAPTERS = 6;
           <Kicker num="05" text="Contact" />
           <h2 id="contact-title">Me contacter</h2>
         </header>
-        <p class="intro">Pour une offre de stage ou une simple question, vous pouvez m’écrire avec ce formulaire. Je réponds à tous les messages.</p>
+        <p class="intro">Une offre de stage ou une question ? Écrivez-moi, je réponds à tous les messages.</p>
 
         <!-- Opens the visitor's own mail app with the message ready to send: no server, no third-party service.
              No mailto: in "action" on purpose: Lighthouse flags it as an insecure form target. -->
         <form class="form" data-contact-form data-to={SITE.email}>
-          <div class="field">
+          <div class="field full">
             <label for="f-name" class="label">Nom</label>
             <input id="f-name" name="name" type="text" autocomplete="name" required maxlength="100" />
-          </div>
-          <div class="field">
-            <label for="f-subject" class="label">Objet</label>
-            <input id="f-subject" name="subject" type="text" maxlength="150" placeholder="Offre de stage, question…" />
           </div>
           <div class="field full">
             <label for="f-message" class="label">Message</label>
@@ -240,7 +226,7 @@ const CHAPTERS = 6;
             <p class="status-msg" role="status" aria-live="polite" data-form-status></p>
           </div>
           <p class="privacy full">
-            Le bouton ouvre votre messagerie avec le message prêt à envoyer. Rien n’est enregistré ni envoyé par le site.{' '}
+            Ouvre votre messagerie avec le message prêt. Rien n’est enregistré.{' '}
             <a class="link" href="/mentions-legales#donnees">En savoir plus</a>
           </p>
         </form>
@@ -644,10 +630,15 @@ const CHAPTERS = 6;
     margin-top: 16px;
   }
 
+  .soft {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 32px;
+  }
   .soft li {
     display: grid;
-    grid-template-columns: 40px minmax(0, 1fr);
-    padding: 18px 0;
+    grid-template-columns: 32px minmax(0, 1fr);
+    padding: 22px 0;
   }
   .soft h4 {
     margin: 0 0 4px;
@@ -664,12 +655,12 @@ const CHAPTERS = 6;
     display: grid;
     grid-template-columns: 40px minmax(0, 1fr) 32px;
     gap: 0 8px;
-    padding: 26px 0;
+    padding: 32px 0;
   }
   .projects .main {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
   }
   .projects .idx {
     padding-top: 4px;
@@ -711,7 +702,7 @@ const CHAPTERS = 6;
     display: grid;
     grid-template-columns: 140px minmax(0, 1fr);
     gap: 8px 16px;
-    padding: 18px 0;
+    padding: 22px 0;
   }
   .skill h3 {
     padding-top: 1px;
@@ -729,7 +720,7 @@ const CHAPTERS = 6;
     display: grid;
     grid-template-columns: 140px minmax(0, 1fr);
     gap: 4px 16px;
-    padding: 22px 0;
+    padding: 26px 0;
   }
   .when {
     padding-top: 3px;
@@ -758,16 +749,22 @@ const CHAPTERS = 6;
     display: grid;
     grid-template-columns: 140px minmax(0, 1fr);
     gap: 4px 16px;
-    padding: 16px 0;
+    padding: 18px 0;
   }
   .others h4 {
-    margin: 0 0 4px;
+    display: inline;
+    margin: 0 12px 0 0;
     font-size: 17px;
     font-weight: 600;
     letter-spacing: -0.01em;
   }
   .others p {
-    font-size: 16px;
+    display: inline;
+    font-size: 15px;
+    color: var(--muted);
+  }
+  .aside {
+    font-size: 15px;
     color: var(--muted);
   }
   .veille {
@@ -974,6 +971,36 @@ const CHAPTERS = 6;
     }
   }
   @media (max-width: 640px) {
+    /* on a phone, secondary details go (they are on the project pages or elsewhere on this page) */
+    .facts,
+    .soft p,
+    .projects .stack,
+    .seen,
+    .timeline .desc {
+      display: none;
+    }
+    .chapter {
+      gap: 32px;
+    }
+    .soft {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .soft li {
+      padding: 16px 0;
+    }
+    .soft h4 {
+      margin: 0;
+    }
+    .projects a {
+      padding: 26px 0;
+    }
+    .timeline li {
+      gap: 2px;
+    }
+    .others h4,
+    .others p {
+      display: block;
+    }
     .facts {
       grid-template-columns: minmax(0, 1fr);
     }

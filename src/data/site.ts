@@ -53,29 +53,24 @@ export const SKILLS = [
     items: ['Git / GitHub', 'Vite', 'Astro', 'Vercel', 'Linux', 'macOS'],
     seen: 'tous mes projets',
   },
-  {
-    group: 'Savoir-être',
-    items: ['Travail en équipe', 'Relation client', 'Autonomie', 'Rigueur'],
-    seen: 'GP Explorer, Bluesky Bot, Legacy',
-  },
 ];
 
 export const SOFT_SKILLS = [
   {
     title: 'J’apprends en pratiquant',
-    text: 'Vue.js, Three.js ou GLSL, je les ai appris directement sur des projets. C’est comme ça que je retiens le mieux.',
+    text: 'Vue.js, Three.js, GLSL : appris directement sur des projets.',
   },
   {
     title: 'Je découpe avant de coder',
-    text: 'Quand une demande n’est pas claire, je commence par la découper en petites tâches. Après, c’est plus simple à coder et à tester.',
+    text: 'Une demande floue devient une liste de petites tâches.',
   },
   {
     title: 'Je vais jusqu’au bout',
-    text: 'J’essaie de livrer ce qui est prévu dans les temps. Et si un problème arrive après, je reste disponible.',
+    text: 'Je livre dans les temps et je reste disponible après.',
   },
   {
     title: 'Je travaille bien en équipe',
-    text: 'GP Explorer s’est fait à plusieurs. On a écrit un cahier des charges, on s’est réparti les tâches et on relisait le code des autres.',
+    text: 'Sur GP Explorer : tâches réparties, code relu entre nous.',
   },
 ];
 
@@ -85,20 +80,20 @@ export const TIMELINE = [
     when: '2024 → 2027',
     title: 'BUT Informatique',
     place: SITE.school,
-    text: 'Je suis en 3e année. On y apprend la programmation orientée objet, le développement web, les bases de données et le shell.',
+    text: 'Programmation objet, web, bases de données, shell.',
   },
   {
     when: 'Avril → juin 2026',
     title: 'Stage de S4 chez Legacy',
     place: 'Boutique de vêtements, Belfort',
-    text: 'J’ai fait le site de la boutique, avec un petit outil pour qu’elle puisse modifier le contenu elle-même.',
+    text: 'Le site de la boutique, avec un outil pour modifier son contenu.',
     href: '/projets/legacy',
   },
   {
     when: '2024 → aujourd’hui',
     title: 'Développement freelance',
     place: 'Fiverr et clients en direct',
-    text: 'Je fais des programmes à la demande, de l’analyse du besoin jusqu’à la livraison. Je suis en micro-entreprise depuis avril 2026.',
+    text: 'Programmes sur mesure. Micro-entreprise depuis avril 2026.',
     href: '/projets/bluesky-bot',
     linkLabel: 'Exemple : le bot Bluesky',
   },
@@ -112,7 +107,7 @@ export const TIMELINE = [
 
 /** Projets plus petits, présentés sans page dédiée (repris du CV). */
 export const OTHER_PROJECTS = [
-  { when: '2025', title: 'Quixo', text: 'Le jeu de plateau Quixo codé en Java, en groupe, avec une version console et une version graphique.' },
-  { when: '2024', title: 'Site sur Deezer', text: 'Un site web qui présente l’entreprise Deezer, fait en équipe pour un projet à l’IUT.' },
-  { when: '2019 → 2023', title: 'Bot Discord', text: 'Un chatbot en Node.js, utilisé par plusieurs milliers de personnes.' },
+  { when: '2025', title: 'Quixo', text: 'Jeu de plateau en Java, en groupe.' },
+  { when: '2024', title: 'Site sur Deezer', text: 'Site de présentation, projet d’équipe à l’IUT.' },
+  { when: '2019 → 2023', title: 'Bot Discord', text: 'Chatbot Node.js, plusieurs milliers d’utilisateurs.' },
 ];
