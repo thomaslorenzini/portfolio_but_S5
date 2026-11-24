@@ -1,5 +1,7 @@
 /** Small interactions shared by every page. Everything here is an enhancement: the site works without it. */
 
+import { swapTheme } from './theme-swap';
+
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---------- mobile menu: close after choosing a link ----------
@@ -29,17 +31,26 @@ if (themeBtn) {
   };
   themeBtn.hidden = false;
   sync();
+  let swapping = false;
   themeBtn.addEventListener('click', () => {
+    if (swapping) return;
+    swapping = true;
+    setTimeout(() => (swapping = false), 1050);
     const light = root.dataset.theme !== 'light';
-    if (light) root.dataset.theme = 'light';
-    else delete root.dataset.theme;
-    try {
-      localStorage.setItem('theme', light ? 'light' : 'dark');
-    } catch {
-      /* private mode: the theme just won't be remembered */
-    }
-    sync();
-    document.dispatchEvent(new Event('themechange'));
+    const apply = () => {
+      if (light) root.dataset.theme = 'light';
+      else delete root.dataset.theme;
+      try {
+        localStorage.setItem('theme', light ? 'light' : 'dark');
+      } catch {
+        /* private mode: the theme just won't be remembered */
+      }
+      sync();
+      document.dispatchEvent(new Event('themechange'));
+    };
+    // the page dissolves into ASCII from the button (src/scripts/theme-swap.ts)
+    const r = themeBtn.getBoundingClientRect();
+    swapTheme(apply, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
   });
 }
 
