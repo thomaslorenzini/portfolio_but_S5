@@ -100,7 +100,17 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
     uAspect: { value: 0.6 },
     uOpacity: { value: 1 },
     uRelief: { value: 0 },
+    uInk: { value: 0 },
   };
+  // colours follow the theme (light / dark toggle in the bar)
+  const onTheme = () => {
+    const root = document.documentElement;
+    const c = getComputedStyle(root).getPropertyValue('--ascii').trim();
+    if (/^#[0-9a-f]{6}$/i.test(c)) uniforms.uColor.value.copy(hexToVec(c));
+    uniforms.uInk.value = root.dataset.theme === 'light' ? 1 : 0;
+  };
+  onTheme();
+  document.addEventListener('themechange', onTheme);
   const { depth, color } = makeMaterials(uniforms);
   const depthPts = new THREE.Points(geo, depth);
   const colorPts = new THREE.Points(geo, color);
@@ -614,6 +624,7 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
       stop();
       removeEventListener('pointermove', onMove);
       document.removeEventListener('visibilitychange', onVisibility);
+      document.removeEventListener('themechange', onTheme);
       ro.disconnect();
       seen.disconnect();
       geo.dispose();

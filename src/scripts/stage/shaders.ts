@@ -88,7 +88,7 @@ const VERTEX = /* glsl */ `
 const FRAGMENT = /* glsl */ `
   uniform sampler2D uAtlas;
   uniform vec3 uColor;
-  uniform float uAspect, uOpacity, uDepthOnly;
+  uniform float uAspect, uOpacity, uDepthOnly, uInk;
   varying float vGlyph, vBright;
 
   void main() {
@@ -98,7 +98,9 @@ const FRAGMENT = /* glsl */ `
     if (uDepthOnly > 0.5) { gl_FragColor = vec4(0.0); return; }
     float a = texture2D(uAtlas, vec2((vGlyph + u) / ${RAMP.length}.0, 1.0 - pc.y)).a;
     if (a < 0.03) discard;
-    gl_FragColor = vec4(uColor * vBright, a * uOpacity);
+    // dark theme: light on black, dim glyphs are darker. Light theme (uInk = 1): ink on paper, dim glyphs are more
+    // transparent instead, so shadows fade toward the page rather than turning brown.
+    gl_FragColor = vec4(uColor * mix(vBright, 1.0, uInk), a * uOpacity * mix(1.0, 0.3 + 0.7 * vBright, uInk));
   }
 `;
 

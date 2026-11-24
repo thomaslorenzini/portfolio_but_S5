@@ -36,7 +36,16 @@ const person = {
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
-    <meta name="theme-color" content="#0a0a0b" />
+    <meta name="theme-color" content="#0c0c0c" />
+    <!-- the saved theme is applied before the first paint, so a light page never flashes black -->
+    <script is:inline>
+      try {
+        if (localStorage.getItem('theme') === 'light') {
+          document.documentElement.dataset.theme = 'light';
+          document.querySelector('meta[name="theme-color"]').content = '#f4f2ed';
+        }
+      } catch {}
+    </script>
     <meta name="author" content={SITE.name} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />

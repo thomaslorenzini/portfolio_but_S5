@@ -69,23 +69,29 @@ const fmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', ye
   /* ---------- a bit of newspaper in the articles ---------- */
   .post {
     --marker: #f5d547;
+    /* the yellow used for text and thin lines (link hover, "fig."): on paper, plain yellow would not be readable */
+    --marker-ink: var(--marker);
+  }
+  :global(html[data-theme='light']) .post {
+    --marker: #f6cf3a;
+    --marker-ink: #7d5e00;
   }
   /* <mark> = a stroke of highlighter: flat yellow, dark text, the stroke continues on the next line */
   .prose :global(mark) {
     padding: 0.05em 0.25em;
     background: var(--marker);
-    color: var(--bg);
+    color: #141414;
     font-weight: 500;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
   }
   /* links are the only underlined text of the site (grading guidelines): here they are underlined in yellow */
   .prose :global(a) {
-    text-decoration-color: var(--marker);
+    text-decoration-color: var(--marker-ink);
     text-decoration-thickness: 2px;
   }
   .prose :global(a:hover) {
-    color: var(--marker);
+    color: var(--marker-ink);
   }
   /* an image alone in its paragraph, and the line in italics right under it as its caption */
   .prose :global(p:has(> img:only-child)) {
@@ -103,7 +109,7 @@ const fmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', ye
   }
   .prose :global(p:has(> img:only-child) + p:has(> em:only-child))::before {
     content: 'fig. ';
-    color: var(--marker);
+    color: var(--marker-ink);
   }
   /* a pulled quote, like in a paper */
   .prose :global(blockquote) {

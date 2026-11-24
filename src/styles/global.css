@@ -13,6 +13,8 @@
   --rule: #262626;
   --rule-strong: #3a3a3a;
   --accent: #f2a03d;
+  /* colour of the ASCII scene and timeline (the accent is also used for small text, so it may be darker) */
+  --ascii: #f2a03d;
 
   --sans: 'Geist Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
@@ -21,6 +23,23 @@
   --pad: clamp(20px, 4vw, 64px);
 
   color-scheme: dark;
+}
+
+/*
+ * Light theme (toggle in the bar, choice kept in localStorage): warm paper, near-black ink. The accent is darkened so
+ * small orange labels keep a 4.5:1 contrast; the ASCII keeps a brighter orange, drawn as ink (see the stage shader).
+ */
+:root[data-theme='light'] {
+  --bg: #f4f2ed;
+  --fg: #151413;
+  --fg-2: #3f3c37;
+  --muted: #67625a;
+  --rule: #dcd8cf;
+  --rule-strong: #bdb7ab;
+  --accent: #a85406;
+  --ascii: #d26a08;
+
+  color-scheme: light;
 }
 
 @view-transition {

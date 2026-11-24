@@ -14,6 +14,35 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+// ---------- light / dark theme ----------
+// The saved choice is applied in <head> (src/layouts/Base.astro) before the first paint; this only wires the button.
+// Pages with canvases (ASCII scene, timeline) listen to `themechange` to pick up the new colours.
+const themeBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+if (themeBtn) {
+  const root = document.documentElement;
+  const sync = () => {
+    const label = root.dataset.theme === 'light' ? 'Passer en thème sombre' : 'Passer en thème clair';
+    themeBtn.setAttribute('aria-label', label);
+    themeBtn.title = label;
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (meta) meta.content = getComputedStyle(root).getPropertyValue('--bg').trim();
+  };
+  themeBtn.hidden = false;
+  sync();
+  themeBtn.addEventListener('click', () => {
+    const light = root.dataset.theme !== 'light';
+    if (light) root.dataset.theme = 'light';
+    else delete root.dataset.theme;
+    try {
+      localStorage.setItem('theme', light ? 'light' : 'dark');
+    } catch {
+      /* private mode: the theme just won't be remembered */
+    }
+    sync();
+    document.dispatchEvent(new Event('themechange'));
+  });
+}
+
 // ---------- labels that decode from random glyphs when they appear ----------
 const GLYPHS = '.,:;-=+*#%@<>/_';
 const scramble = (el: HTMLElement) => {

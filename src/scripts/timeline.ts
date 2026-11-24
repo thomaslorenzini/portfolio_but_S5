@@ -30,7 +30,9 @@ export function mountTimeline(root: HTMLElement, accent: string) {
   if (!items.length) return;
 
   const css = getComputedStyle(document.documentElement);
-  const ghost = css.getPropertyValue('--rule-strong').trim() || '#3a3a3a';
+  let ghost = css.getPropertyValue('--rule-strong').trim() || '#3a3a3a';
+  // on the light theme the characters are ink on paper: faint ones would vanish, so they stay more opaque
+  let ink = document.documentElement.dataset.theme === 'light';
   const mono = css.getPropertyValue('--mono').trim() || 'ui-monospace, monospace';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -74,7 +76,7 @@ export function mountTimeline(root: HTMLElement, accent: string) {
   };
 
   const glyph = (ch: string, x: number, y: number, color: string, alpha: number) => {
-    ctx.globalAlpha = alpha;
+    ctx.globalAlpha = ink ? 0.45 + 0.55 * alpha : alpha;
     ctx.fillStyle = color;
     ctx.fillText(ch, x, y);
   };
@@ -158,6 +160,15 @@ export function mountTimeline(root: HTMLElement, accent: string) {
     last = performance.now();
     requestAnimationFrame(tick);
   };
+
+  // the light / dark toggle changes the colours: read them again and redraw
+  document.addEventListener('themechange', () => {
+    const now = getComputedStyle(document.documentElement);
+    ghost = now.getPropertyValue('--rule-strong').trim() || ghost;
+    accent = now.getPropertyValue('--ascii').trim() || accent;
+    ink = document.documentElement.dataset.theme === 'light';
+    draw(false, 0);
+  });
 
   const init = () => {
     layout();
