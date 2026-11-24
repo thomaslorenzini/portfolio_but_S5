@@ -141,7 +141,15 @@ const CHAPTERS = 7;
               <li>
                 <span class="when mono">{o.when}</span>
                 <div>
-                  <h4>{o.title}</h4>
+                  <h4>
+                    {o.href ? (
+                      <a href={o.href} class="link">
+                        {o.title} <span class="mono" aria-hidden="true">→</span>
+                      </a>
+                    ) : (
+                      o.title
+                    )}
+                  </h4>
                   <p>{o.text}</p>
                 </div>
               </li>

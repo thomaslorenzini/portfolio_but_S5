@@ -109,7 +109,14 @@ export const TIMELINE = [
 /** Veille : où Thomas suit l'actualité (sa liste), affiché en étiquettes sur l'accueil. */
 export const VEILLE = ['X', 'Discord', 'YouTube', 'Stack Overflow', 'Hacker News', 'Sites d’informatique'];
 
-export const OTHER_PROJECTS = [
+/** `href` (optionnel) : le titre devient un lien, par exemple vers un article du blog. */
+export const OTHER_PROJECTS: { when: string; title: string; text: string; href?: string }[] = [
+  {
+    when: '2026',
+    title: 'Frameless Portals',
+    text: 'Mod Minecraft : des portails sans écran de chargement, en bêta publique.',
+    href: '/blog/frameless-portals',
+  },
   { when: '2025', title: 'Quixo', text: 'Jeu de plateau en Java, en groupe.' },
   { when: '2024', title: 'Site sur Deezer', text: 'Site de présentation, projet d’équipe à l’IUT.' },
   { when: '2019 → 2023', title: 'Bot Discord', text: 'Chatbot Node.js, plusieurs milliers d’utilisateurs.' },
