@@ -4,7 +4,13 @@ import { buildAtlas, makeMaterials } from './shaders';
 
 const MONO = '"Geist Mono Variable", ui-monospace, monospace';
 
-type Override = { from: Cloud; fromCfg: ShapeConfig; to: ShapeId; start: number; dur: number };
+/**
+ * A timed morph from what is on screen (the intro dust, or the hero shape before a switch) to the state the scroll
+ * asks for. Its target is recomputed from the scroll on every frame, so when it ends nothing jumps.
+ */
+type Override = { from: Cloud; fromCfg: ShapeConfig; fromOp: number; start: number; dur: number };
+/** Orientation and relief of what is drawn; `full` when its yaw is the free spin. */
+type Pose = { tilt: number; yaw: number; relief: number; full: boolean };
 /** A short morph shown while something on the page is hovered (a project row), then back to the chapter's shape. */
 type Hover = { from: Cloud; fromCfg: ShapeConfig; to: Cloud; toCfg: ShapeConfig; start: number; active: boolean };
 const HOVER_MS = 900;
@@ -59,7 +65,8 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
   const geo = new THREE.BufferGeometry();
   const attr = (size: number) => new THREE.BufferAttribute(new Float32Array(N * size), size);
   const aPosA = attr(3), aNorA = attr(3), aPosB = attr(3), aNorB = attr(3);
-  const aRand = attr(4), aIdx = attr(1);
+  const aRand = attr(4), aIdx = attr(1), aWildA = attr(1), aWildB = attr(1);
+  const still = new Float32Array(N);
   for (let i = 0; i < N; i++) {
     aRand.setXYZW(i, Math.random(), Math.random(), Math.random(), Math.random());
     aIdx.setX(i, i / N);
@@ -71,6 +78,8 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
   geo.setAttribute('aNorB', aNorB);
   geo.setAttribute('aRand', aRand);
   geo.setAttribute('aIdx', aIdx);
+  geo.setAttribute('aWildA', aWildA);
+  geo.setAttribute('aWildB', aWildB);
 
   const uniforms = {
     uRot: { value: new THREE.Matrix3() },
@@ -111,7 +120,9 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
     (aNorA.array as Float32Array).set(a.nor);
     (aPosB.array as Float32Array).set(b.pos);
     (aNorB.array as Float32Array).set(b.nor);
-    for (const x of [aPosA, aNorA, aPosB, aNorB]) x.needsUpdate = true;
+    (aWildA.array as Float32Array).set(a.wild ?? still);
+    (aWildB.array as Float32Array).set(b.wild ?? still);
+    for (const x of [aPosA, aNorA, aPosB, aNorB, aWildA, aWildB]) x.needsUpdate = true;
   };
 
   // the first shapes, one task each; the others are prepared while the browser is idle
@@ -323,7 +334,7 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
   // ---------- animation state ----------
   let P = chapterPosition();
   let override: Override | null = intro
-    ? { from: intro, fromCfg: { label: '', tilt: 0.3, spin: 'full', yaw: 0, relief: 0 }, to: shapes[0], start: performance.now(), dur: 2000 }
+    ? { from: intro, fromCfg: { label: '', tilt: 0.3, spin: 'full', yaw: 0, relief: 0 }, fromOp: 1, start: performance.now(), dur: 2000 }
     : null;
   let hover: Hover | null = null;
   const settled = () => Math.abs(P - Math.round(P)) < 0.03;
@@ -336,21 +347,63 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
   let wasStripOnly = false;
   const rot = new THREE.Matrix4();
   const euler = new THREE.Euler(0, 0, 0, 'XYZ');
-  const yawOf = (cfg: ShapeConfig, t: number) => (cfg.spin === 'full' ? wrap(spin) : cfg.yaw + (reduce ? 0 : Math.sin(t * 0.5) * 0.3));
+  const sway = (t: number) => (reduce ? 0 : Math.sin(t * 0.5) * 0.3);
+  const yawOf = (cfg: ShapeConfig, t: number) => (cfg.spin === 'full' ? wrap(spin) : cfg.yaw + sway(t));
+  const poseOf = (cfgA: ShapeConfig, cfgB: ShapeConfig, k: number, time: number): Pose => ({
+    tilt: lerp(cfgA.tilt, cfgB.tilt, k),
+    yaw: lerpAngle(yawOf(cfgA, time), yawOf(cfgB, time), k),
+    relief: lerp(cfgA.relief, cfgB.relief, k),
+    full: cfgA.spin === 'full' && cfgB.spin === 'full',
+  });
+  /** Characters fade a little halfway through a morph. */
+  const dip = (k: number) => 1 - 0.25 * Math.sin(Math.PI * k);
 
   /** What the last frame drew, so a new morph can start exactly from it. */
-  const shown = { a: null as Cloud | null, b: null as Cloud | null, cfgA: SHAPES.donut, cfgB: SHAPES.donut, t: 0 };
+  const shown = {
+    a: null as Cloud | null,
+    b: null as Cloud | null,
+    t: 0,
+    pose: { tilt: 0, yaw: 0, relief: 0, full: true } as Pose,
+    op: 1,
+  };
   let snapCount = 0;
   /**
    * The cloud and orientation currently on screen. Mid-morph, every particle's position is recomputed on the CPU with
    * the vertex shader's own formula, so an interrupted morph resumes from where the characters are — never a jump.
    */
-  const onScreen = (): { cloud: Cloud; cfg: ShapeConfig } => {
-    const { a, b, cfgA, cfgB, t } = shown;
-    if (!a || !b || t <= 0.001) return { cloud: a ?? shape(shapes[chapterAt()]), cfg: cfgA };
-    if (t >= 0.999) return { cloud: b, cfg: cfgB };
+  const onScreen = (): { cloud: Cloud; cfg: ShapeConfig; op: number } => {
+    const { a, b, t, pose, op } = shown;
+    if (!a || !b) {
+      const id = shapes[chapterAt()];
+      return { cloud: shape(id), cfg: SHAPES[id], op: 1 };
+    }
+    const cfg: ShapeConfig = {
+      label: '',
+      tilt: pose.tilt,
+      relief: pose.relief,
+      spin: pose.full ? 'full' : 'sway',
+      yaw: pose.full ? 0 : pose.yaw - sway(performance.now() / 1000),
+    };
+    return { cloud: t <= 0.001 ? a : t >= 0.999 ? b : mixCloud(a, b, t), cfg, op };
+  };
+
+  /** Cache for the scroll state an override heads to: only recomputed when the scroll moved. */
+  let target = { key: '', t: -1, cloud: null as Cloud | null };
+  const scrollCloud = (a: Cloud, b: Cloud, t: number) => {
+    if (t <= 0.001) return a;
+    if (t >= 0.999) return b;
+    const key = `${a.id}|${b.id}`;
+    if (key !== target.key || Math.abs(t - target.t) > 0.004 || !target.cloud) {
+      target = { key, t, cloud: mixCloud(a, b, t) };
+    }
+    return target.cloud!;
+  };
+
+  /** The positions the shader draws for the pair (a, b) at mix t, computed on the CPU. */
+  const mixCloud = (a: Cloud, b: Cloud, t: number): Cloud => {
     const pos = new Float32Array(N * 3);
     const nor = new Float32Array(N * 3);
+    const wild = new Float32Array(N);
     const rnd = aRand.array as Float32Array;
     const idx = aIdx.array as Float32Array;
     const burst = uniforms.uBurst.value;
@@ -359,6 +412,7 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
       let e = clamp((t - delay) / 0.55);
       e = e * e * (3 - 2 * e);
       const fly = Math.sin(e * Math.PI) * burst * (0.18 + rnd[i * 4 + 1] * 0.42);
+      wild[i] = Math.max(Math.sin(e * Math.PI) * burst, lerp(a.wild?.[i] ?? 0, b.wild?.[i] ?? 0, e));
       let dx = rnd[i * 4 + 1] * 2 - 1 + 0.001, dy = rnd[i * 4 + 2] * 2 - 1 + 0.001, dz = rnd[i * 4 + 3] * 2 - 1 + 0.001;
       const dl = Math.hypot(dx, dy, dz);
       dx /= dl; dy /= dl; dz /= dl;
@@ -377,18 +431,7 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
       nor[i * 3 + 1] = ny / nl;
       nor[i * 3 + 2] = nz / nl;
     }
-    const k = smooth(t);
-    const time = performance.now() / 1000;
-    const bothSpin = cfgA.spin === 'full' && cfgB.spin === 'full';
-    const yawNow = lerpAngle(yawOf(cfgA, time), yawOf(cfgB, time), k);
-    const cfg: ShapeConfig = {
-      label: '',
-      tilt: lerp(cfgA.tilt, cfgB.tilt, k),
-      relief: lerp(cfgA.relief, cfgB.relief, k),
-      spin: bothSpin ? 'full' : 'sway',
-      yaw: bothSpin ? 0 : yawNow - (reduce ? 0 : Math.sin(time * 0.5) * 0.3),
-    };
-    return { cloud: { id: `snapshot-${++snapCount}`, pos, nor }, cfg };
+    return { id: `snapshot-${++snapCount}`, pos, nor, wild };
   };
 
   const frame = (now: number) => {
@@ -403,28 +446,33 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
     if (!reduce) spin += dt * 0.45 * (1 - 0.8 * pointer.over);
 
     P = damp(P, chapterPosition(), 7, dt);
-    if (override && P > 0.35) {
-      shapes[0] = override.to;
-      override = null;
+    // small screens: the shape comes from the head on screen, formed out of (or spread into) the edge strip
+    const at = docking.matches ? travel(dt) : null;
+    if (at) {
+      hover = null;
+      if (override && (at.i !== 0 || at.k < 1)) override = null;
     }
 
+    // the state the scroll asks for: chapter ja's shape morphing into chapter jb's
     let a: Cloud, b: Cloud, cfgA: ShapeConfig, cfgB: ShapeConfig, t: number;
-    if (override) {
-      t = clamp((now - override.start) / override.dur);
-      a = override.from;
-      b = shape(override.to);
-      cfgA = override.fromCfg;
-      cfgB = SHAPES[override.to];
-      if (t >= 1) override = null;
+    let edge = 0;
+    if (at && !override) {
+      const id = shapes[Math.max(at.i, 0)];
+      a = b = shape(id);
+      cfgA = cfgB = SHAPES[id];
+      edge = at.k < 1 ? 1 : 0;
+      t = at.k < 1 ? at.k : 0;
     } else {
-      const j = Math.min(Math.floor(P), chapters.length - 2);
+      const j = at ? 0 : Math.min(Math.floor(P), chapters.length - 2);
       const ja = Math.max(j, 0);
-      const jb = Math.min(ja + 1, chapters.length - 1);
-      t = clamp(P - ja);
+      const jb = at ? 0 : Math.min(ja + 1, chapters.length - 1);
+      t = at ? 0 : clamp(P - ja);
       a = shape(shapes[ja]);
       b = shape(shapes[jb]);
       cfgA = SHAPES[shapes[ja]];
       cfgB = SHAPES[shapes[jb]];
+    }
+    if (!override && !at) {
       if (hover && !settled()) hover = null; // scrolling away cancels the hover morph
       if (hover) {
         t = clamp((now - hover.start) / HOVER_MS);
@@ -441,28 +489,29 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
         }
       }
     }
-    // small screens: the shape comes from the head on screen, formed out of (or spread into) the edge strip
-    let edge = 0;
-    const at = docking.matches ? travel(dt) : null;
-    if (at) {
-      hover = null;
-      if (override && (at.i !== 0 || at.k < 1)) {
-        shapes[0] = override.to;
-        override = null;
-      }
-      if (!override) {
-        const id = shapes[Math.max(at.i, 0)];
-        a = b = shape(id);
-        cfgA = cfgB = SHAPES[id];
-        edge = at.k < 1 ? 1 : 0;
-        t = at.k < 1 ? at.k : 0;
-      }
+    let pose = poseOf(cfgA, cfgB, smooth(t), time);
+    let op = dip(smooth(t));
+    // a timed morph (intro, hero switch) lands on the scroll state itself, wherever the page is: no jump when it ends
+    if (override) {
+      const to = clamp((now - override.start) / override.dur);
+      const ko = smooth(to);
+      const from = poseOf(override.fromCfg, override.fromCfg, 0, time);
+      pose = {
+        tilt: lerp(from.tilt, pose.tilt, ko),
+        yaw: lerpAngle(from.yaw, pose.yaw, ko),
+        relief: lerp(from.relief, pose.relief, ko),
+        full: from.full && pose.full,
+      };
+      op = lerp(override.fromOp, op, ko) * dip(ko);
+      b = scrollCloud(a, b, t);
+      a = override.from;
+      t = to;
+      if (to >= 1) override = null;
     }
     uniforms.uEdgeA.value = edge;
     uniforms.uEdgeB.value = at && at.i < 0 ? 1 : 0;
     setPair(a, b);
-    Object.assign(shown, { a, b, cfgA, cfgB, t });
-    const k = smooth(t);
+    Object.assign(shown, { a, b, t, pose, op });
 
     // tilt: the side under the cursor is pressed away, like a card under a finger
     const px = clamp(pointer.x, -1.2, 1.2), py = clamp(pointer.y, -1.2, 1.2);
@@ -471,7 +520,7 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
     tilt.lx = damp(tilt.lx, pointer.has ? clamp(pointer.x, -1.6, 1.6) : -0.45, 4, dt);
     tilt.ly = damp(tilt.ly, pointer.has ? clamp(-pointer.y, -1.6, 1.6) : 0.5, 4, dt);
 
-    euler.set(lerp(cfgA.tilt, cfgB.tilt, k) + tilt.pitch, lerpAngle(yawOf(cfgA, time), yawOf(cfgB, time), k) + tilt.yaw, 0);
+    euler.set(pose.tilt + tilt.pitch, pose.yaw + tilt.yaw, 0);
     uniforms.uRot.value.setFromMatrix4(rot.makeRotationFromEuler(euler));
     uniforms.uMix.value = t;
     let stripOnly = false;
@@ -490,8 +539,8 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
       uniforms.uOffset.value.set(0, 0);
       uniforms.uScale.value = scale;
     }
-    uniforms.uOpacity.value = 1 - 0.25 * Math.sin(Math.PI * k);
-    uniforms.uRelief.value = lerp(cfgA.relief, cfgB.relief, k);
+    uniforms.uOpacity.value = op;
+    uniforms.uRelief.value = pose.relief;
     uniforms.uTime.value = time;
     uniforms.uLight.value.set(tilt.lx, tilt.ly, 1).normalize();
 
@@ -541,9 +590,10 @@ export async function mountStage(canvas: HTMLCanvasElement, accent: string): Pro
   return {
     setHeroShape(id) {
       if (id === shapes[0] && !override) return;
-      if (P < 0.35 && !reduce) {
-        const { cloud, cfg } = onScreen();
-        override = { from: cloud, fromCfg: cfg, to: id, start: performance.now(), dur: 1400 };
+      // the hero shape is still (partly) on screen: morph from what is drawn to the new scroll state
+      if (P < 0.999 && !reduce) {
+        const { cloud, cfg, op } = onScreen();
+        override = { from: cloud, fromCfg: cfg, fromOp: op, start: performance.now(), dur: 1400 };
       }
       shapes[0] = id;
     },

@@ -35,6 +35,7 @@ const VERTEX = /* glsl */ `
   uniform vec4 uEdge; // the strip along the screen's edge, in canvas px (y up): x0, x1, y0, y1
   uniform vec3 uLight;
   attribute vec3 aPosA, aNorA, aPosB, aNorB;
+  attribute float aWildA, aWildB;
   attribute vec4 aRand;
   attribute float aIdx;
   varying float vGlyph, vBright;
@@ -74,7 +75,8 @@ const VERTEX = /* glsl */ `
     float spec = pow(max(dot(reflect(-uLight, n), vec3(0.0, 0.0, 1.0)), 0.0), 14.0);
     float b = clamp(0.06 + 0.58 * lit + 0.35 * spec + zl * uRelief, 0.0, 1.0);
     float g = floor(b * ${RAMP.length - 1}.0 + 0.5);
-    float wild = fly * uBurst;
+    // a snapshot taken mid-morph keeps its particles in flight (flickering glyphs) until they land
+    float wild = max(fly * uBurst, mix(uEdgeA > 0.5 ? aWildB : aWildA, uEdgeB > 0.5 ? aWildA : aWildB, e));
     if (wild > 0.18) g = floor(hash(aRand.z * 91.7 + floor(uTime * 14.0)) * ${RAMP.length}.0);
     // in the strip, glyphs flicker slowly, dimmer than the object
     if (w > 0.5) g = floor(hash(aRand.z * 53.1 + floor(uTime * (1.5 + aRand.x * 3.0))) * ${RAMP.length}.0);

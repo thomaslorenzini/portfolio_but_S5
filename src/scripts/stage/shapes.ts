@@ -8,7 +8,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
  * Points are sorted bottom to top, so the morph flows instead of crossing the whole object.
  */
 export type ShapeId = 'donut' | 'code' | 'mug' | 'browser' | 'cap' | 'envelope' | 'garment' | 'f1' | 'bluesky';
-export type Cloud = { id: string; pos: Float32Array; nor: Float32Array };
+/** `wild`: per particle, how much it is still in flight (snapshots taken mid-morph); missing means 0. */
+export type Cloud = { id: string; pos: Float32Array; nor: Float32Array; wild?: Float32Array };
 /** `relief`: how much depth brightens a character; high for flat, embossed shapes so their details read. */
 export type ShapeConfig = { label: string; tilt: number; spin: 'full' | 'sway'; yaw: number; relief: number };
 
