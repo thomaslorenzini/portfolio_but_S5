@@ -4,13 +4,13 @@
  * A canvas covering the screen is painted with the OLD background, then the theme changes underneath it (so nothing
  * flashes). The cover then breaks up into characters in a wave that starts at the button: each cell becomes an orange
  * glyph at the front of the wave, then a glyph in the old background colour that thins out through the density ramp
- * ('@' → '.'), then nothing, revealing the page in its new theme. It lasts 1 s, and skipped when the visitor
+ * ('@' → '.'), then nothing, revealing the page in its new theme. It lasts under half a second, and is skipped when the visitor
  * prefers reduced motion. The canvas ignores the pointer, so the page stays usable while it plays.
  */
 
 const RAMP = '@%#*+=-:.';
 const FRONT = '<>/\\|_*#';
-const DURATION = 1000; // ms
+const DURATION = 450; // ms
 const SOFT = 0.22; // share of the timeline each cell needs to go from cover to empty
 
 const hash = (a: number, b: number) => {

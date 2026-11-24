@@ -35,7 +35,7 @@ if (themeBtn) {
   themeBtn.addEventListener('click', () => {
     if (swapping) return;
     swapping = true;
-    setTimeout(() => (swapping = false), 1050);
+    setTimeout(() => (swapping = false), 500);
     const light = root.dataset.theme !== 'light';
     const apply = () => {
       if (light) root.dataset.theme = 'light';
