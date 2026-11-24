@@ -29,15 +29,19 @@ const projects = defineCollection({
     }),
 });
 
-const veille = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/veille' }),
-  schema: z.object({
-    title: z.string(),
-    date: z.coerce.date(),
-    summary: z.string(),
-    tags: z.array(z.string()).default([]),
-    draft: z.boolean().default(false),
-  }),
+const blog = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      date: z.coerce.date(),
+      summary: z.string(),
+      tags: z.array(z.string()).default([]),
+      /** Shown at the top of the post and as its thumbnail in the lists (blog page, home page). */
+      cover: image().optional(),
+      coverAlt: z.string().default(''),
+      draft: z.boolean().default(false),
+    }),
 });
 
-export const collections = { projects, veille };
+export const collections = { projects, blog };

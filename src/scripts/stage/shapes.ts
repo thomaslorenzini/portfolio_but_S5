@@ -7,7 +7,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
  * All clouds have the same N, so point i of one shape can fly to point i of another: that is the whole morph.
  * Points are sorted bottom to top, so the morph flows instead of crossing the whole object.
  */
-export type ShapeId = 'donut' | 'code' | 'mug' | 'browser' | 'cap' | 'envelope' | 'garment' | 'f1' | 'bluesky';
+export type ShapeId = 'donut' | 'code' | 'mug' | 'browser' | 'cap' | 'dish' | 'envelope' | 'garment' | 'f1' | 'bluesky';
 /** `wild`: per particle, how much it is still in flight (snapshots taken mid-morph); missing means 0. */
 export type Cloud = { id: string; pos: Float32Array; nor: Float32Array; wild?: Float32Array };
 /** `relief`: how much depth brightens a character; high for flat, embossed shapes so their details read. */
@@ -19,6 +19,7 @@ export const SHAPES: Record<ShapeId, ShapeConfig> = {
   mug: { label: 'Tasse', tilt: 0.36, spin: 'sway', yaw: 0.85, relief: 0 },
   browser: { label: 'Navigateur', tilt: 0.12, spin: 'sway', yaw: 0.25, relief: 4 },
   cap: { label: 'Toque', tilt: 0.72, spin: 'full', yaw: 0, relief: 0 },
+  dish: { label: 'Antenne', tilt: 0.08, spin: 'sway', yaw: 0.3, relief: 0.4 },
   envelope: { label: 'Enveloppe', tilt: 0.12, spin: 'sway', yaw: -0.25, relief: 4 },
   // shown while a project is hovered
   garment: { label: 'Vêtement', tilt: 0.1, spin: 'sway', yaw: -0.25, relief: 1.6 },
@@ -223,6 +224,47 @@ const BUILDERS: Record<ShapeId, () => THREE.BufferGeometry> = {
     half.bezierCurveTo(0.5, -1.24, 0.18, -0.72, 0, -0.36);
     half.closePath();
     return merge(mirrored(half, 0.32, 0.05));
+  },
+
+  // veille: a satellite dish picking up signals
+  dish: () => {
+    // the bowl is built around +Y (a paraboloid y = r² / 4f), then aimed up and towards the viewer
+    const R = 1.25;
+    const f = 0.95;
+    const profile = Array.from({ length: 24 }, (_, i) => {
+      const r = 0.001 + (R * i) / 23;
+      return new THREE.Vector2(r, (r * r) / (4 * f));
+    });
+    const bowl = new THREE.LatheGeometry(profile, 72);
+    const lip = (R * R) / (4 * f);
+    const rim = new THREE.TorusGeometry(R, 0.05, 10, 72);
+    rim.rotateX(Math.PI / 2);
+    rim.translate(0, lip, 0);
+    const hub = new THREE.CylinderGeometry(0.16, 0.2, 0.16, 24);
+    hub.translate(0, 0.05, 0);
+    const horn = new THREE.CylinderGeometry(0.1, 0.18, 0.3, 20);
+    horn.translate(0, f, 0);
+    const struts = [0, (2 * Math.PI) / 3, (4 * Math.PI) / 3].map((a) =>
+      tube([[Math.cos(a) * R * 0.92, lip * 0.85, Math.sin(a) * R * 0.92], [0, f + 0.1, 0]], 0.045),
+    );
+    // signal waves beyond the feed: three arcs that open towards the sky
+    const waves = [0.32, 0.56, 0.8].map((r) => {
+      const arc = new THREE.TorusGeometry(r, 0.05, 8, 32, Math.PI * 0.55);
+      arc.rotateZ(Math.PI / 2 - Math.PI * 0.275);
+      arc.translate(0, f + 0.12, 0);
+      return arc;
+    });
+    const dish = merge([bowl, rim, hub, horn, ...struts, ...waves]);
+    dish.rotateX(0.9);
+    dish.rotateZ(-0.7);
+    dish.translate(-0.1, 0.35, -0.1);
+    const pole = new THREE.CylinderGeometry(0.09, 0.11, 1.55, 20);
+    pole.translate(0, -0.55, -0.15);
+    const joint = new THREE.SphereGeometry(0.17, 20, 14);
+    joint.translate(0, 0.22, -0.15);
+    const foot = new THREE.CylinderGeometry(0.6, 0.68, 0.14, 40);
+    foot.translate(0, -1.33, -0.15);
+    return merge([dish, pole, joint, foot]);
   },
 
   envelope: () => {

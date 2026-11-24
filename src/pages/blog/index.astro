@@ -1,28 +1,22 @@
 ---
 import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Kicker from '../../components/Kicker.astro';
 
-const posts = (await getCollection('veille', ({ data }) => import.meta.env.DEV || !data.draft)).sort(
+const posts = (await getCollection('blog', ({ data }) => import.meta.env.DEV || !data.draft)).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime(),
 );
 const fmt = new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
-
-/** Les sources suivies (reprises du CV). */
-const SOURCES = [
-  { name: 'Stack Overflow Blog', what: 'Des articles sur le métier de développeur, les langages et les outils.' },
-  { name: 'InfoQ', what: 'Des articles et des conférences sur l’architecture logicielle et les pratiques de développement.' },
-];
 ---
 
-<Base title="Veille technologique" description="La veille technologique de Thomas Lorenzini : ce qu’il lit et ce qu’il teste sur le développement web.">
-  <div class="page veille">
+<Base title="Blog" description="Le blog de veille technologique de Thomas Lorenzini : ce qu’il lit et ce qu’il teste sur le développement web.">
+  <div class="page blog">
     <header class="head">
-      <Kicker text="Veille technologique" />
-      <h1>Ma veille</h1>
+      <Kicker text="Blog · veille technologique" />
+      <h1>Blog</h1>
       <p class="intro">
-        Ici, je note ce que j’apprends en dehors des cours : des outils que j’ai testés, des articles qui m’ont appris quelque chose, et
-        les sources que je suis.
+        Ici, je note ce que j’apprends en dehors des cours : des outils que j’ai testés et des articles qui m’ont appris quelque chose.
       </p>
     </header>
 
@@ -33,7 +27,7 @@ const SOURCES = [
           <ol class="list">
             {posts.map((post) => (
               <li>
-                <a href={`/veille/${post.id}`}>
+                <a href={`/blog/${post.id}`}>
                   <time class="mono" datetime={post.data.date.toISOString()}>
                     {fmt.format(post.data.date)}
                   </time>
@@ -42,6 +36,9 @@ const SOURCES = [
                     {post.data.draft && <span class="draft label"> — brouillon</span>}
                   </span>
                   <span class="sum">{post.data.summary}</span>
+                  {post.data.cover && (
+                    <Image class="thumb" src={post.data.cover} alt="" widths={[320, 640]} sizes="(max-width: 760px) 100vw, 280px" />
+                  )}
                 </a>
               </li>
             ))}
@@ -51,25 +48,11 @@ const SOURCES = [
         )
       }
     </section>
-
-    <section aria-labelledby="sources-title">
-      <h2 id="sources-title" class="label">Mes sources</h2>
-      <dl class="list sources">
-        {
-          SOURCES.map((s) => (
-            <div>
-              <dt>{s.name}</dt>
-              <dd>{s.what}</dd>
-            </div>
-          ))
-        }
-      </dl>
-    </section>
   </div>
 </Base>
 
 <style>
-  .veille {
+  .blog {
     display: flex;
     flex-direction: column;
     gap: 64px;
@@ -107,9 +90,24 @@ const SOURCES = [
   }
   .list a {
     display: grid;
-    grid-template-columns: 140px minmax(0, 1fr);
+    grid-template-columns: 140px minmax(0, 1fr) 280px;
+    grid-template-rows: auto 1fr;
     gap: 6px 24px;
     padding: 22px 0;
+  }
+  /* the thumbnail sits in the right column, across the title and summary rows */
+  .list :global(.thumb) {
+    grid-column: 3;
+    grid-row: 1 / 3;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border: 1px solid var(--rule);
+    transition: border-color 0.15s;
+  }
+  .list a:hover :global(.thumb) {
+    border-color: var(--fg-2);
   }
   time {
     padding-top: 6px;
@@ -132,26 +130,17 @@ const SOURCES = [
   .draft {
     font-size: 11px;
   }
-  .sources div {
-    display: grid;
-    grid-template-columns: 240px minmax(0, 1fr);
-    gap: 4px 24px;
-    padding: 16px 0;
-  }
-  .sources dt {
-    font-weight: 600;
-  }
-  .sources dd {
-    margin: 0;
-    color: var(--fg-2);
-  }
   .empty {
     color: var(--muted);
   }
   @media (max-width: 760px) {
-    .list a,
-    .sources div {
+    .list a {
       grid-template-columns: minmax(0, 1fr);
+    }
+    .list :global(.thumb) {
+      grid-column: 1;
+      grid-row: auto;
+      order: -1;
     }
     .sum {
       grid-column: 1;

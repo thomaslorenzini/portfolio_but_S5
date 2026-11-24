@@ -28,7 +28,7 @@ export const NAV = [
   { href: '/#projets', label: 'Projets', id: 'projets' },
   { href: '/#competences', label: 'Compétences', id: 'competences' },
   { href: '/#parcours', label: 'Parcours', id: 'parcours' },
-  { href: '/veille', label: 'Veille', id: 'veille' },
+  { href: '/blog', label: 'Blog', id: 'blog' },
   { href: '/#contact', label: 'Contact', id: 'contact' },
 ];
 
@@ -106,6 +106,9 @@ export const TIMELINE = [
 ];
 
 /** Projets plus petits, présentés sans page dédiée (repris du CV). */
+/** Veille : où Thomas suit l'actualité (sa liste), affiché en étiquettes sur l'accueil. */
+export const VEILLE = ['X', 'Discord', 'YouTube', 'Stack Overflow', 'Hacker News', 'Sites d’informatique'];
+
 export const OTHER_PROJECTS = [
   { when: '2025', title: 'Quixo', text: 'Jeu de plateau en Java, en groupe.' },
   { when: '2024', title: 'Site sur Deezer', text: 'Site de présentation, projet d’équipe à l’IUT.' },

@@ -20,8 +20,8 @@ src/
   data/site.ts          infos générales, menu, compétences, parcours  ← à compléter
   data/url.mjs          nom de domaine                                 ← à compléter
   content/projects/*.md un fichier par projet (frontmatter + texte)    ← à compléter
-  content/veille/*.md   articles de veille (draft: true = masqué en prod)
-  pages/                accueil, /projets/[slug], /veille, /mentions-legales
+  content/blog/*.md     articles du blog de veille (draft: true = masqué en prod)
+  pages/                accueil (dont la section Veille), /projets/[slug], /blog, /mentions-legales
   scripts/stage/        la scène ASCII : formes (shapes.ts), shaders, chorégraphie au scroll (index.ts)
   scripts/ui.ts         micro-interactions communes (menu mobile, labels qui se décodent, copier l’email…)
 ```
@@ -39,7 +39,6 @@ Chercher `[` et `TODO` dans `src/` :
 - `src/data/url.mjs` : le nom de domaine définitif (+ `public/robots.txt`)
 - `src/data/site.ts` : IUT, période du stage de S6, LinkedIn, parcours, bac
 - `src/content/projects/*.md` : dates, équipe, rôle, contexte, ce que tu en retiens
-- `src/pages/veille/index.astro` : tes vraies sources ; puis écrire au moins un article
 - `public/cv.pdf` : le vrai CV de Thomas (à remplacer quand il change)
 
 ## Formulaire de contact
