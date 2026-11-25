@@ -18,6 +18,8 @@ const projects = defineCollection({
       features: z.array(z.string()),
       challenges: z.array(z.object({ challenge: z.string(), solution: z.string() })),
       url: z.url().optional(),
+      /** Text of the `url` button (default: « Voir le site en ligne »). */
+      urlLabel: z.string().optional(),
       repo: z.url().optional(),
       cover: image().optional(),
       coverAlt: z.string().optional(),
@@ -25,7 +27,7 @@ const projects = defineCollection({
       gallery: z.array(z.object({ image: image(), alt: z.string() })).default([]),
       order: z.number(),
       /** ASCII shape shown in the viewer while the project is hovered on the home page. */
-      shape: z.enum(['garment', 'f1', 'bluesky']).optional(),
+      shape: z.enum(['garment', 'f1', 'pickaxe']).optional(),
     }),
 });
 

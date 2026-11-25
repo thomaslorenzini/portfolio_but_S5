@@ -51,7 +51,7 @@ const offset = p.cover ? 1 : 0;
         <div class="links">
           {p.url && (
             <a class="btn solid" href={p.url} target="_blank" rel="noopener">
-              Voir le site en ligne <span aria-hidden="true">↗</span>
+              {p.urlLabel ?? 'Voir le site en ligne'} <span aria-hidden="true">↗</span>
               <span class="sr-only">(nouvel onglet)</span>
             </a>
           )}

@@ -7,7 +7,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
  * All clouds have the same N, so point i of one shape can fly to point i of another: that is the whole morph.
  * Points are sorted bottom to top, so the morph flows instead of crossing the whole object.
  */
-export type ShapeId = 'donut' | 'code' | 'mug' | 'browser' | 'cap' | 'dish' | 'envelope' | 'garment' | 'f1' | 'bluesky';
+export type ShapeId = 'donut' | 'code' | 'mug' | 'browser' | 'cap' | 'dish' | 'envelope' | 'garment' | 'f1' | 'pickaxe';
 /** `wild`: per particle, how much it is still in flight (snapshots taken mid-morph); missing means 0. */
 export type Cloud = { id: string; pos: Float32Array; nor: Float32Array; wild?: Float32Array };
 /** `relief`: how much depth brightens a character; high for flat, embossed shapes so their details read. */
@@ -24,7 +24,7 @@ export const SHAPES: Record<ShapeId, ShapeConfig> = {
   // shown while a project is hovered
   garment: { label: 'Vêtement', tilt: 0.1, spin: 'sway', yaw: -0.25, relief: 1.6 },
   f1: { label: 'Formule 1', tilt: 0.3, spin: 'sway', yaw: 0.38, relief: 0 },
-  bluesky: { label: 'Bluesky', tilt: 0.12, spin: 'sway', yaw: 0.25, relief: 0.6 },
+  pickaxe: { label: 'Pioche', tilt: 0.12, spin: 'sway', yaw: 0.25, relief: 0.6 },
 };
 
 /** Shapes offered by the hero picker. Add an id here (and a builder below) to offer a new one. */
@@ -74,14 +74,6 @@ const stroke = (x0: number, y0: number, x1: number, y1: number, w: number, d: nu
   g.rotateZ(Math.atan2(y1 - y0, x1 - x0));
   g.translate((x0 + x1) / 2, (y0 + y1) / 2, 0);
   return g;
-};
-
-/** A flat outline extruded, plus its mirror image: symmetric logos and garments are drawn as their right half. */
-const mirrored = (half: THREE.Shape, depth: number, bevel = 0.04) => {
-  const right = slab(half, depth, bevel);
-  const left = right.clone();
-  left.scale(-1, 1, 1);
-  return [right, left];
 };
 
 const cylinder = (r: number, h: number, x: number, y: number, z: number) => {
@@ -213,17 +205,29 @@ const BUILDERS: Record<ShapeId, () => THREE.BufferGeometry> = {
     return merge([...parts, nose, helmet, halo]);
   },
 
-  // Bluesky Bot: the butterfly, drawn as its right half
-  bluesky: () => {
-    const half = new THREE.Shape();
-    half.moveTo(0, 0.05);
-    half.bezierCurveTo(0.35, 0.55, 0.95, 1.25, 1.45, 1.32);
-    half.bezierCurveTo(1.82, 1.37, 1.86, 1.0, 1.76, 0.55);
-    half.bezierCurveTo(1.66, 0.15, 1.32, -0.06, 0.96, -0.08);
-    half.bezierCurveTo(1.46, -0.22, 1.42, -0.96, 0.92, -1.12);
-    half.bezierCurveTo(0.5, -1.24, 0.18, -0.72, 0, -0.36);
-    half.closePath();
-    return merge(mirrored(half, 0.32, 0.05));
+  // Frameless Portals (a Minecraft mod): a pickaxe built from voxels, head arched towards the top right
+  pickaxe: () => {
+    const grid = [
+      '....XXXX....',
+      '..XXXXXXX...',
+      '.XX....XXX..',
+      '.X....XXXX..',
+      '.....XXX.XX.',
+      '....XXX..XX.',
+      '...XXX...XX.',
+      '..XXX.....X.',
+      '.XXX......X.',
+      'XXX.........',
+      'XX..........',
+    ];
+    const s = 0.3;
+    const parts: THREE.BufferGeometry[] = [];
+    grid.forEach((row, y) =>
+      [...row].forEach((c, x) => {
+        if (c === 'X') parts.push(box(s, s, 0.42, (x - 5.5) * s, (5 - y) * s, 0));
+      }),
+    );
+    return merge(parts);
   },
 
   // veille: a satellite dish picking up signals

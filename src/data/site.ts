@@ -11,7 +11,7 @@ export const SITE = {
   title: 'Thomas Lorenzini — Portfolio, étudiant en BUT Informatique',
   description:
     'Portfolio de Thomas Lorenzini, étudiant en 3e année de BUT Informatique. Je fais du développement web, front et back (React, Next.js, Vue.js, Node.js, PostgreSQL) et je cherche un stage pour le S6.',
-  email: 'contact@thomaslorenzini.fr',
+  email: 'thomas.lorenzini@outlook.fr',
   github: 'https://github.com/thomaslorenzini',
   githubLabel: 'github.com/thomaslorenzini',
   /** TODO : URL du profil LinkedIn (laisser null pour masquer le lien). */
@@ -41,7 +41,7 @@ export const SKILLS = [
   {
     group: 'Back-end',
     items: ['Node.js', 'Express', 'API REST', 'Authentification', 'Python', 'Java'],
-    seen: 'GP Explorer, Bluesky Bot, bot Discord, Quixo',
+    seen: 'GP Explorer, Frameless Portals, bot Bluesky, bot Discord, Quixo',
   },
   {
     group: 'Données',
@@ -75,7 +75,7 @@ export const SOFT_SKILLS = [
 ];
 
 /** Parcours, du plus récent au plus ancien. */
-export const TIMELINE = [
+export const TIMELINE: { when: string; title: string; place: string; text: string; href?: string; linkLabel?: string }[] = [
   {
     when: '2024 → 2027',
     title: 'BUT Informatique',
@@ -94,8 +94,6 @@ export const TIMELINE = [
     title: 'Développement freelance',
     place: 'Fiverr et clients en direct',
     text: 'Programmes sur mesure. Micro-entreprise depuis avril 2026.',
-    href: '/projets/bluesky-bot',
-    linkLabel: 'Exemple : le bot Bluesky',
   },
   {
     when: '2022 → 2024',
@@ -107,16 +105,11 @@ export const TIMELINE = [
 
 /** Projets plus petits, présentés sans page dédiée (repris du CV). */
 /** Veille : où Thomas suit l'actualité (sa liste), affiché en étiquettes sur l'accueil. */
-export const VEILLE = ['X', 'Discord', 'YouTube', 'Stack Overflow', 'Hacker News', 'Sites d’informatique'];
+export const VEILLE = ['StackOverflow Blog', 'InfoQ'];
 
 /** `href` (optionnel) : le titre devient un lien, par exemple vers un article du blog. */
 export const OTHER_PROJECTS: { when: string; title: string; text: string; href?: string }[] = [
-  {
-    when: '2026',
-    title: 'Frameless Portals',
-    text: 'Mod Minecraft : des portails sans écran de chargement, en bêta publique.',
-    href: '/blog/frameless-portals',
-  },
+  { when: '2025', title: 'Bot Bluesky', text: 'Mission freelance : un bot Python pour un client Fiverr, noté 5/5.' },
   { when: '2025', title: 'Quixo', text: 'Jeu de plateau en Java, en groupe.' },
   { when: '2024', title: 'Site sur Deezer', text: 'Site de présentation, projet d’équipe à l’IUT.' },
   { when: '2019 → 2023', title: 'Bot Discord', text: 'Chatbot Node.js, plusieurs milliers d’utilisateurs.' },
