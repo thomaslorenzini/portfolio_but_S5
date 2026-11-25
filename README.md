@@ -1,47 +1,76 @@
-# Portfolio — Thomas Lorenzini (BUT Informatique, S5)
+# Portfolio de Thomas Lorenzini
 
-Site portfolio statique : **Astro 7 + TypeScript**, CSS natif, et une scène **Three.js** en ASCII sur l’accueil
-(chargée après le texte, elle se recompose d’une forme à l’autre au scroll).
+Portfolio réalisé pour le module « Portfolio – book » du BUT Informatique (3ᵉ année, IUT de Belfort).
 
-## Commandes
+**Site en ligne : [portfolio.thomaslorenzini.fr](https://portfolio.thomaslorenzini.fr)**
+
+![Page d’accueil du portfolio : une forme en caractères ASCII à gauche, le nom et la présentation à droite.](public/og.png)
+
+## Contenu du site
+
+| Rubrique | Où la trouver |
+| --- | --- |
+| À propos et soft skills | accueil, section 01 |
+| Projets, dont le stage de S4 (Legacy) | accueil, section 02, puis une page par projet |
+| Compétences techniques | accueil, section 03 |
+| Parcours et formation | accueil, section 04 |
+| Veille | accueil, section 05, et le [blog](https://portfolio.thomaslorenzini.fr/blog) |
+| Contact (formulaire, email, GitHub) | accueil, section 06 |
+| CV en PDF | bouton « Mon CV » et barre de navigation |
+
+Chaque page projet donne le contexte, la période, l’équipe, mon rôle, les fonctionnalités, les technologies,
+les difficultés rencontrées avec leurs solutions, des captures et un lien vers le projet quand il est public.
+
+## Choix techniques
+
+- **[Astro](https://astro.build) et TypeScript** : le site est entièrement statique. Les pages sont générées
+  au moment du build, il n’y a pas de serveur à faire tourner.
+- **CSS natif**, sans framework : un thème sombre par défaut et un thème clair, gardé en mémoire dans le navigateur.
+- **Three.js** pour la scène en ASCII de l’accueil : une forme qui change selon la section, et selon le projet survolé.
+- **Contenu en Markdown** : un fichier par projet (`src/content/projects`) et par article (`src/content/blog`).
+- **Hébergement sur Vercel**, déployé à chaque `git push` sur `main`.
+
+### Vitesse
+
+- Le texte s’affiche d’abord. Three.js est chargé ensuite, et son démarrage est découpé en petites tâches.
+- Les images sont converties en WebP et redimensionnées au build (`astro:assets`).
+- Le CSS et le JavaScript sont minifiés, et les pages sont servies par le CDN de Vercel.
+
+### Accessibilité
+
+- Un lien « Aller au contenu » et un contour visible sur l’élément actif, pour la navigation au clavier.
+- La scène ASCII est décorative : elle est masquée aux lecteurs d’écran.
+- Les animations sont réduites si le système le demande (`prefers-reduced-motion`).
+- Les images ont un texte alternatif, ou un texte vide quand le titre ou le bouton qui les entoure les décrit déjà.
+
+## Lancer le projet
+
+Il faut Node.js 22.22 ou plus récent.
 
 ```bash
 npm install
-npm run dev       # http://localhost:4321
-npm run build     # vérification TypeScript + build (dist/)
+npm run dev       # site de développement sur http://localhost:4321
+npm run build     # vérification TypeScript, puis génération du site dans dist/
+npm run preview   # aperçu du site généré
 ```
 
-Node ≥ 22.22 (Astro est fixé en 7.4.1 pour rester compatible avec Node 22.22).
-
-## Structure
+## Organisation du code
 
 ```
 src/
-  data/site.ts          infos générales, menu, compétences, parcours  ← à compléter
-  data/url.mjs          nom de domaine                                 ← à compléter
-  content/projects/*.md un fichier par projet (frontmatter + texte)    ← à compléter
-  content/blog/*.md     articles du blog de veille (draft: true = masqué en prod)
-  pages/                accueil (dont la section Veille), /projets/[slug], /blog, /mentions-legales
-  scripts/stage/        la scène ASCII : formes (shapes.ts), shaders, chorégraphie au scroll (index.ts)
-  scripts/ui.ts         micro-interactions communes (menu mobile, labels qui se décodent, copier l’email…)
+  pages/              les pages : accueil, /projets/[slug], /blog, /mentions-legales, 404
+  content/projects/   un fichier Markdown par projet
+  content/blog/       les articles du blog
+  data/site.ts        infos générales, menu, compétences, parcours, veille
+  components/         barre de navigation, pied de page
+  scripts/stage/      la scène ASCII : formes, shaders, transitions au scroll
+  scripts/ui.ts       menu mobile, bascule du thème, petites interactions
+  styles/global.css   styles communs et palettes des deux thèmes
+public/
+  cv.pdf              le CV proposé au téléchargement
 ```
 
-## Ajouter une forme ASCII
+## Contact
 
-1. Dans `src/scripts/stage/shapes.ts`, ajouter l’id au type `ShapeId`, sa config dans `SHAPES`, et sa géométrie dans `BUILDERS`.
-2. Pour la proposer dans le sélecteur du hero : l’ajouter à `HERO_CHOICES`.
-3. Pour l’utiliser sur une section de l’accueil : `data-shape="<id>"` sur la section.
-
-## À compléter avant le rendu
-
-Chercher `[` et `TODO` dans `src/` :
-
-- `src/data/url.mjs` : le nom de domaine définitif (+ `public/robots.txt`)
-- `src/data/site.ts` : IUT, période du stage de S6, LinkedIn, parcours, bac
-- `src/content/projects/*.md` : dates, équipe, rôle, contexte, ce que tu en retiens
-- `public/cv.pdf` : le vrai CV de Thomas (à remplacer quand il change)
-
-## Formulaire de contact
-
-Aucun serveur ni service tiers : le formulaire ouvre la messagerie du visiteur (lien `mailto:` vers `SITE.email`,
-dans `src/data/site.ts`) avec l’objet et le message déjà remplis. Aucune variable d’environnement à définir.
+- Email : [thomas.lorenzini@outlook.fr](mailto:thomas.lorenzini@outlook.fr)
+- GitHub : [github.com/thomaslorenzini](https://github.com/thomaslorenzini)
