@@ -7,3 +7,7 @@ dist/
 !.env.example
 .DS_Store
 /Portfolio*.pdf
+
+# Fichiers locaux de Claude Code (jamais versionnés)
+CLAUDE.md
+.claude/
