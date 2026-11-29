@@ -10,7 +10,7 @@ export const SITE = {
   role: 'Développeur web fullstack',
   title: 'Thomas Lorenzini — Portfolio, étudiant en BUT Informatique',
   description:
-    'Portfolio de Thomas Lorenzini, étudiant en 3e année de BUT Informatique. Je fais du développement web, front et back (React, Next.js, Vue.js, Node.js, PostgreSQL) et je cherche un stage pour le S6.',
+    'Portfolio de Thomas Lorenzini, étudiant en 3e année de BUT Informatique. Je fais du développement web, front et back (React, Next.js, Vue.js, Node.js, PostgreSQL). Mon stage de S6 se fera chez Isara Technologies.',
   email: 'thomas.lorenzini@outlook.fr',
   github: 'https://github.com/thomaslorenzini',
   githubLabel: 'github.com/thomaslorenzini',
@@ -18,8 +18,8 @@ export const SITE = {
   linkedin: null as string | null,
   location: 'Belfort',
   school: 'IUT de Belfort',
-  /** Stage de S6 recherché (repris du CV). */
-  internshipPeriod: '14 à 16 semaines, dès le 11 janvier 2027',
+  /** Stage de S6, affiché en haut de l'accueil. */
+  internship: 'Stage de S6 trouvé chez Isara Technologies',
   accent: '#F2A03D',
 };
 
