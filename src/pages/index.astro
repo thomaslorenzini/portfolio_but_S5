@@ -273,6 +273,15 @@ const CHAPTERS = 7;
             <button type="submit" class="btn solid">Écrire le mail <span aria-hidden="true">→</span></button>
             <p class="status-msg" role="status" aria-live="polite" data-form-status></p>
           </div>
+          <!-- Shown after every submit: a mailto: link gives no way to know whether a mail app opened. -->
+          <div class="fallback full" data-form-fallback hidden>
+            <p class="fallback-note">Rien ne s’est ouvert ? Envoyez le même message autrement :</p>
+            <div class="fallback-actions">
+              <button type="button" class="copy mono" data-copy-message><span data-label>Copier le message</span></button>
+              <a class="copy mono" href="#" data-webmail="gmail" target="_blank" rel="noopener">Ouvrir dans Gmail<span class="sr-only"> (nouvel onglet)</span></a>
+              <a class="copy mono" href="#" data-webmail="outlook" target="_blank" rel="noopener">Ouvrir dans Outlook.com<span class="sr-only"> (nouvel onglet)</span></a>
+            </div>
+          </div>
           <p class="privacy full">
             Ouvre votre messagerie avec le message prêt. Rien n’est enregistré.{' '}
             <a class="link" href="/mentions-legales#donnees">En savoir plus</a>
@@ -432,6 +441,22 @@ const CHAPTERS = 7;
   // built by hand so spaces stay spaces (a native GET form would turn them into "+")
   const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
   const status = form?.querySelector<HTMLElement>('[data-form-status]');
+  let message = '';
+  const copyBtn = form?.querySelector<HTMLButtonElement>('[data-copy-message]');
+  copyBtn?.addEventListener('click', async () => {
+    const label = copyBtn.querySelector<HTMLElement>('[data-label]');
+    try {
+      await navigator.clipboard.writeText(message);
+      if (label) label.textContent = 'Message copié !';
+      copyBtn.classList.add('done');
+    } catch {
+      if (label) label.textContent = `Copie impossible : écrivez à ${form?.dataset.to ?? ''}`;
+    }
+    setTimeout(() => {
+      if (label) label.textContent = 'Copier le message';
+      copyBtn.classList.remove('done');
+    }, 2500);
+  });
   form?.addEventListener('submit', (e) => {
     e.preventDefault();
     const data = new FormData(form);
@@ -439,11 +464,24 @@ const CHAPTERS = 7;
     const subject = String(data.get('subject') ?? '').trim() || `Message de ${name} via le portfolio`;
     const body = `${String(data.get('body') ?? '').trim()}\n\n${name}`;
     const to = form.dataset.to ?? '';
-    location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const q = (s: string) => encodeURIComponent(s);
+    // Fallbacks first, so they are ready whatever the mailto: link does.
+    const fallback = form.querySelector<HTMLElement>('[data-form-fallback]');
+    message = `À : ${to}\nObjet : ${subject}\n\n${body}`;
+    form.querySelector<HTMLAnchorElement>('[data-webmail="gmail"]')?.setAttribute(
+      'href',
+      `https://mail.google.com/mail/?view=cm&fs=1&to=${q(to)}&su=${q(subject)}&body=${q(body)}`,
+    );
+    form.querySelector<HTMLAnchorElement>('[data-webmail="outlook"]')?.setAttribute(
+      'href',
+      `https://outlook.live.com/mail/0/deeplink/compose?to=${q(to)}&subject=${q(subject)}&body=${q(body)}`,
+    );
+    if (fallback) fallback.hidden = false;
     if (status) {
       status.dataset.state = 'ok';
-      status.textContent = `Votre messagerie devrait s’ouvrir. Si rien ne s’ouvre, écrivez-moi à ${to}.`;
+      status.textContent = 'Votre messagerie devrait s’ouvrir avec le message prêt.';
     }
+    location.href = `mailto:${to}?subject=${q(subject)}&body=${q(body)}`;
   });
 </script>
 
@@ -940,6 +978,32 @@ const CHAPTERS = 7;
   .privacy {
     font-size: 13px;
     color: var(--muted);
+  }
+  .fallback {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 16px;
+    border-top: 1px solid var(--rule);
+  }
+  .fallback[hidden] {
+    display: none;
+  }
+  .fallback-note {
+    font-size: 15px;
+    color: var(--fg);
+  }
+  .fallback-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .fallback-actions .copy {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 14px;
+    text-decoration: none;
   }
   .direct {
     margin: 0;
