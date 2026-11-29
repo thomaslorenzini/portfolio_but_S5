@@ -39,7 +39,7 @@ shape: pickaxe
 
 J’ai posté une démo le 16 novembre 2026 sur [TikTok](https://www.tiktok.com/@/video/7708546318834175264)
 et sur [X](https://x.com/i/status/2122127089058840809). Environ 900 000 vues au total, et une question qui revenait
-constamment dans les commentaires : « Quand est-ce que ça sort ? ». J’en ai donc fait un vrai mod.
+constamment dans les commentaires : « Quand est-ce que ça sort ? » J’en ai donc fait un vrai mod.
 
 ## Résultat
 
@@ -47,5 +47,5 @@ En bêta publique sur CurseForge (le principal site de téléchargement de mods 
 
 ## Ce que j’en retiens
 
-C’était mon premier mod. J’ai appris les shaders, le client et le serveur, les mixins, et à publier pour de vrais joueurs.
+C’était mon premier mod. J’ai appris à écrire des shaders, à gérer le client et le serveur, à utiliser les mixins et à publier pour de vrais joueurs.
 Toute l’histoire est dans [l’article du blog](/blog/frameless-portals).

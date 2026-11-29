@@ -66,7 +66,7 @@ npm install next@15.5.29  # Next.js 15
 
 - Lire une alerte de sécurité ne se limite pas à « mettre à jour » : il faut d’abord vérifier ce que son site utilise.
 - Une règle trop large dans la configuration augmente les risques sans rien apporter.
-- Suivre le blog officiel des outils que j’utilise, en plus des sites d’actualité.
+- Il faut suivre le blog officiel des outils que j’utilise, en plus des sites d’actualité.
 
 Sources : [l’annonce du 27 octobre](https://nextjs.org/blog/upcoming-nextjs-security-release-november-2026) et
 [le détail des failles](https://nextjs.org/blog/november-2026-security-release), sur le blog de Next.js.
