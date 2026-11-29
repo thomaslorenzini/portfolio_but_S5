@@ -39,11 +39,11 @@ shape: pickaxe
 
 J’ai posté une démo le 16 novembre 2026 sur [TikTok](https://www.tiktok.com/@/video/7708546318834175264)
 et sur [X](https://x.com/i/status/2122127089058840809). Environ 900 000 vues au total, et une question qui revenait
-constamment : « Quand est-ce que ça sort ? ». J’en ai donc fait un vrai mod.
+constamment dans les commentaires : « Quand est-ce que ça sort ? ». J’en ai donc fait un vrai mod.
 
 ## Résultat
 
-En bêta publique sur CurseForge depuis la 0.9.0, aujourd’hui en 0.13.0. Plusieurs idées viennent des commentaires des joueurs.
+En bêta publique sur CurseForge (le principal site de téléchargement de mods Minecraft) depuis la 0.9.0, aujourd’hui en 0.13.0. Plusieurs idées viennent des commentaires des joueurs.
 
 ## Ce que j’en retiens
 

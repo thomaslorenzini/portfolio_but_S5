@@ -6,28 +6,37 @@ period: Avril à juin 2026
 team: Seul, encadré par Philippe Forestier, le gérant de la boutique
 role: J’ai conçu et développé le site
 summary: "Le site d’une boutique de vêtements à Belfort, fait pendant mon stage de S4."
-stack: [React, Next.js, TypeScript, PostgreSQL, Framer Motion]
+stack: [Next.js, React, TypeScript, Prisma, PostgreSQL, Supabase, NextAuth, Framer Motion]
 features:
-  - La boutique, ses marques et comment venir
-  - Un blog
-  - Des animations légères (Framer Motion)
-  - Un CMS maison pour modifier le contenu
-  - Le référencement sur Google
+  - Les marques de la boutique, chacune avec sa page
+  - Un journal (blog) et un bandeau pour annoncer un événement
+  - Les derniers posts Instagram et les avis Google, mis à jour tout seuls
+  - Un espace admin pour tout modifier sans moi
+  - Le référencement sur Google (sitemap, métadonnées)
 challenges:
-  - challenge: Retrouver l’ambiance de la boutique sur le site, sans le surcharger.
-    solution: Des animations simples et de la place pour les photos du magasin.
-  - challenge: La boutique voulait modifier son site sans passer par moi.
-    solution: Un petit CMS limité à l’essentiel, pour changer ses textes en quelques clics.
+  - challenge: Le gérant voulait modifier son site sans passer par moi.
+    solution: Un espace admin sur un sous-domaine, protégé par mot de passe. Il y gère les marques, les articles et l’événement du moment.
+  - challenge: L’accès à Instagram expire au bout de 60 jours, et le fil se serait vidé sans prévenir.
+    solution: Une tâche lancée chaque nuit renouvelle l’accès avant la fin et garde les posts en base. Le site n’appelle pas Instagram à chaque visite.
+  - challenge: Les photos prises au téléphone sont trop lourdes pour le web.
+    solution: Elles sont compressées dans le navigateur avant l’envoi, puis stockées sur Supabase.
 url: https://www.legacy-belfort.fr/
 cover: ../../assets/projects/legacy.webp
 coverAlt: Page d’accueil du site Legacy, avec une photo de la boutique et le logo au centre.
+gallery:
+  - image: ../../assets/projects/legacy-marques.png
+    alt: La page des marques, avec les vêtements à gauche et les chaussures à droite.
+  - image: ../../assets/projects/legacy-journal.png
+    alt: Le journal de la boutique, avec les derniers articles et leurs photos.
+  - image: ../../assets/projects/legacy-nous-trouver.png
+    alt: La page Nous trouver, avec l’adresse, les horaires et la carte Google Maps.
 order: 1
 shape: garment
 ---
 
 ## Contexte
 
-Un stage trouvé grâce à une offre. La boutique n’avait pas de site : je l’ai fait de zéro, sur place.
+La boutique ne disposait pas de site. Ma mission était donc de le créer, du début jusqu’à la fin.
 
 ## Objectif
 
@@ -35,4 +44,4 @@ Un site qui ressemble à la boutique, visible sur Google, qui donne envie de ven
 
 ## Ce que j’en retiens
 
-Mon premier projet pro mené de A à Z. J’ai appris à bien choisir ma stack et à gérer les demandes d’un vrai client.
+Mon premier projet professionnel en entreprise, mené du début jusqu’à la fin. J’ai appris à choisir les technologies en fonction des besoins du client, et à gérer les demandes de mon tuteur, qui était aussi le client, pour livrer le produit qu’il voulait.
